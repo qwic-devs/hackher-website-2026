@@ -1,0 +1,324 @@
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase.js'
+import { event } from '../data/content.js'
+
+const YEARS = ['1st year', '2nd year', '3rd year', '4th year', '5th year +', 'Graduate student', 'Recent graduate']
+
+const DIETARY = [
+  'Vegetarian',
+  'Vegan',
+  'Halal',
+  'Kosher',
+  'Gluten-free',
+  'Dairy-free',
+  'Nut allergy',
+  'Other',
+]
+
+const MAX_ANSWER = 2000
+const MAX_RESUME_BYTES = 5 * 1024 * 1024
+
+const initial = {
+  first_name: '',
+  last_name: '',
+  email: '',
+  phone: '',
+  school: '',
+  program: '',
+  year_of_study: '',
+  dietary_restrictions: [],
+  dietary_other: '',
+  first_hackathon: '',
+  why_hackher: '',
+  project_story: '',
+  agreed_to_conduct: false,
+  /*agreed_to_share: false,*/
+}
+
+function validate(f, resume) {
+  const e = {}
+  if (!f.first_name.trim()) e.first_name = 'Enter your first name.'
+  if (!f.last_name.trim()) e.last_name = 'Enter your last name.'
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) e.email = 'Enter a valid email address.'
+  const digits = f.phone.replace(/\D/g, '')
+  if (digits.length < 7 || digits.length > 15) e.phone = 'Enter a valid phone number.'
+  if (!f.school.trim()) e.school = 'Enter your school.'
+  if (!f.program.trim()) e.program = 'Enter your program.'
+  if (!f.year_of_study) e.year_of_study = 'Choose your year of study.'
+  if (f.dietary_restrictions.includes('Other') && !f.dietary_other.trim())
+    e.dietary_other = 'Tell us about your dietary restriction.'
+  if (!resume) e.resume = 'Upload your resume as a PDF.'
+  else if (resume.type !== 'application/pdf') e.resume = 'Your resume must be a PDF.'
+  else if (resume.size > MAX_RESUME_BYTES) e.resume = 'Your resume must be 5 MB or smaller.'
+  if (!f.first_hackathon) e.first_hackathon = 'Let us know if this is your first hackathon.'
+  if (!f.why_hackher.trim()) e.why_hackher = 'Answer this question.'
+  if (!f.project_story.trim()) e.project_story = 'Answer this question.'
+  if (!f.agreed_to_conduct) e.agreed_to_conduct = 'You need to agree to the code of conduct.'
+  return e
+}
+
+function slug(s) {
+  return s.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'applicant'
+}
+
+// Inline error under a field, linked to it with aria-describedby.
+function FieldError({ id, error }) {
+  if (!error) return null
+  return (
+    <p className="field-error" id={`${id}-error`}>
+      {error}
+    </p>
+  )
+}
+
+function TextField({ id, label, error, hint, ...props }) {
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {hint && <p className="field-hint" id={`${id}-hint`}>{hint}</p>}
+      <input id={id} name={id} aria-invalid={!!error} aria-describedby={describedBy} {...props} />
+      <FieldError id={id} error={error} />
+    </div>
+  )
+}
+
+export default function Apply() {
+  const [form, setForm] = useState(initial)
+  const [resume, setResume] = useState(null)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle') // idle | submitting | done
+  const [submitError, setSubmitError] = useState('')
+  const formRef = useRef(null)
+
+  const set = (name, value) => {
+    setForm((f) => ({ ...f, [name]: value }))
+    if (errors[name]) setErrors(({ [name]: _, ...rest }) => rest)
+  }
+
+  const onText = (e) => set(e.target.name, e.target.value)
+
+  const toggleDietary = (option) => {
+    const has = form.dietary_restrictions.includes(option)
+    set('dietary_restrictions', has
+      ? form.dietary_restrictions.filter((d) => d !== option)
+      : [...form.dietary_restrictions, option])
+  }
+
+  const onResume = (e) => {
+    setResume(e.target.files?.[0] ?? null)
+    if (errors.resume) setErrors(({ resume: _, ...rest }) => rest)
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault()
+    setSubmitError('')
+
+    const found = validate(form, resume)
+    setErrors(found)
+    if (Object.keys(found).length) {
+      // Move focus to the first field with a problem.
+      const first = Object.keys(found)[0]
+      formRef.current?.querySelector(`[name="${first}"]`)?.focus()
+      return
+    }
+
+    if (!supabase) {
+      setSubmitError(
+        'Applications aren’t connected yet. (Organizers: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.)',
+      )
+      return
+    }
+
+    setStatus('submitting')
+    try {
+      const id = crypto.randomUUID()
+      const resumePath = `${id}/${slug(`${form.first_name}-${form.last_name}`)}-resume.pdf`
+
+      const upload = await supabase.storage
+        .from('resumes')
+        .upload(resumePath, resume, { contentType: 'application/pdf', upsert: false })
+      if (upload.error) throw new Error('We couldn’t upload your resume. Please try again.')
+
+      const { error } = await supabase.from('applications').insert({
+        id,
+        first_name: form.first_name.trim(),
+        last_name: form.last_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        school: form.school.trim(),
+        program: form.program.trim(),
+        year_of_study: form.year_of_study,
+        dietary_restrictions: form.dietary_restrictions,
+        dietary_other: form.dietary_restrictions.includes('Other') ? form.dietary_other.trim() : null,
+        resume_path: resumePath,
+        first_hackathon: form.first_hackathon === 'yes',
+        why_hackher: form.why_hackher.trim(),
+        project_story: form.project_story.trim(),
+        agreed_to_conduct: form.agreed_to_conduct,
+        /*agreed_to_share: form.agreed_to_share,*/
+      })
+
+      if (error) {
+        if (error.code === '23505') {
+          throw new Error('An application with this email has already been submitted. Reach out to us if you need to change it.')
+        }
+        throw new Error('Something went wrong submitting your application. Please try again.')
+      }
+
+      setStatus('done')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setSubmitError(err.message)
+      setStatus('idle')
+    }
+  }
+
+  if (status === 'done') {
+    return (
+      <section className="section container narrow apply-done" aria-live="polite">
+        <p className="mono gradient-text">Application received</p>
+        <h1 className="page-title">Thanks, {form.first_name.trim()}!</h1>
+        <p className="lede">
+          We&rsquo;ve got your application for HackHer 2027. We&rsquo;ll email you at{' '}
+          <strong>{form.email.trim().toLowerCase()}</strong> once decisions are out.
+        </p>
+        <Link to="/" className="gradient-btn">Back to HackHer</Link>
+      </section>
+    )
+  }
+
+  const submitting = status === 'submitting'
+  const errorCount = Object.keys(errors).length
+
+  return (
+    <section className="section container narrow apply" aria-labelledby="apply-title">
+      <p className="hero-meta mono">
+        {event.dates} <span aria-hidden="true">·</span> {event.location}
+      </p>
+      <h1 id="apply-title" className="page-title">Apply to HackHer</h1>
+      <p className="lede">
+        It takes about 10 minutes. Fields marked <span className="req">*</span> are required.
+      </p>
+
+      <form ref={formRef} className="apply-form" onSubmit={onSubmit} noValidate>
+        {errorCount > 0 && (
+          <div className="form-alert" role="alert">
+            {errorCount === 1 ? 'One field needs' : `${errorCount} fields need`} your attention.
+          </div>
+        )}
+
+        <fieldset className="card">
+          <legend>About you</legend>
+          <div className="grid-2">
+            <TextField id="first_name" label={<>First name <span className="req">*</span></>} autoComplete="given-name" value={form.first_name} onChange={onText} error={errors.first_name} maxLength={100} />
+            <TextField id="last_name" label={<>Last name <span className="req">*</span></>} autoComplete="family-name" value={form.last_name} onChange={onText} error={errors.last_name} maxLength={100} />
+          </div>
+          <div className="grid-2">
+            <TextField id="email" type="email" label={<>Email <span className="req">*</span></>} autoComplete="email" value={form.email} onChange={onText} error={errors.email} />
+            <TextField id="phone" type="tel" label={<>Phone number <span className="req">*</span></>} autoComplete="tel" value={form.phone} onChange={onText} error={errors.phone} placeholder="(613) 555-0123" />
+          </div>
+        </fieldset>
+
+        <fieldset className="card">
+          <legend>School</legend>
+          <TextField id="school" label={<>School <span className="req">*</span></>} value={form.school} onChange={onText} error={errors.school} placeholder="Queen's University" maxLength={200} />
+          <div className="grid-2">
+            <TextField id="program" label={<>Program <span className="req">*</span></>} value={form.program} onChange={onText} error={errors.program} placeholder="Computing" maxLength={200} />
+            <div className="field">
+              <label htmlFor="year_of_study">Year of study <span className="req">*</span></label>
+              <select id="year_of_study" name="year_of_study" value={form.year_of_study} onChange={onText} aria-invalid={!!errors.year_of_study} aria-describedby={errors.year_of_study ? 'year_of_study-error' : undefined}>
+                <option value="" disabled>Choose one</option>
+                {YEARS.map((y) => <option key={y}>{y}</option>)}
+              </select>
+              <FieldError id="year_of_study" error={errors.year_of_study} />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="card">
+          <legend>Dietary restrictions</legend>
+          <p className="field-hint">Choose all that apply. Leave blank if none.</p>
+          <div className="checks">
+            {DIETARY.map((d) => (
+              <label key={d} className="check">
+                <input type="checkbox" name="dietary_restrictions" checked={form.dietary_restrictions.includes(d)} onChange={() => toggleDietary(d)} />
+                <span>{d}</span>
+              </label>
+            ))}
+          </div>
+          {form.dietary_restrictions.includes('Other') && (
+            <TextField id="dietary_other" label={<>Tell us more <span className="req">*</span></>} value={form.dietary_other} onChange={onText} error={errors.dietary_other} maxLength={500} />
+          )}
+        </fieldset>
+
+        <fieldset className="card">
+          <legend>Resume</legend>
+          <div className="field">
+            <label htmlFor="resume">Resume (PDF, up to 5 MB) <span className="req">*</span></label>
+            <p className="field-hint" id="resume-hint">Shared only with sponsors if you opt in below.</p>
+            <label className={`file-drop${errors.resume ? ' has-error' : ''}`}>
+              <input id="resume" name="resume" type="file" accept="application/pdf,.pdf" onChange={onResume} aria-invalid={!!errors.resume} aria-describedby={['resume-hint', errors.resume && 'resume-error'].filter(Boolean).join(' ')} />
+              <span className="file-drop-text">
+                {resume ? <><strong>{resume.name}</strong> · {(resume.size / 1024 / 1024).toFixed(1)} MB</> : <>Choose a PDF</>}
+              </span>
+              <span className="file-drop-btn">{resume ? 'Change' : 'Browse'}</span>
+            </label>
+            <FieldError id="resume" error={errors.resume} />
+          </div>
+        </fieldset>
+
+        <fieldset className="card">
+          <legend>Application questions</legend>
+
+          <div className="field" role="radiogroup" aria-labelledby="first_hackathon-label" aria-describedby={errors.first_hackathon ? 'first_hackathon-error' : undefined}>
+            <p className="label" id="first_hackathon-label">Is this your first hackathon? <span className="req">*</span></p>
+            <div className="radios">
+              {[['yes', 'Yes'], ['no', 'No']].map(([v, l]) => (
+                <label key={v} className="check">
+                  <input type="radio" name="first_hackathon" value={v} checked={form.first_hackathon === v} onChange={onText} />
+                  <span>{l}</span>
+                </label>
+              ))}
+            </div>
+            <FieldError id="first_hackathon" error={errors.first_hackathon} />
+          </div>
+
+          {[
+            ['why_hackher', 'Why do you want to attend HackHer?'],
+            ['project_story', 'Tell us about something you’d love to build.'],
+          ].map(([name, label]) => (
+            <div className="field" key={name}>
+              <label htmlFor={name}>{label} <span className="req">*</span></label>
+              <textarea id={name} name={name} rows={5} maxLength={MAX_ANSWER} value={form[name]} onChange={onText} aria-invalid={!!errors[name]} aria-describedby={`${name}-count${errors[name] ? ` ${name}-error` : ''}`} />
+              <p className="char-count" id={`${name}-count`}>{form[name].length} / {MAX_ANSWER}</p>
+              <FieldError id={name} error={errors[name]} />
+            </div>
+          ))}
+        </fieldset>
+
+        <fieldset className="card">
+          <legend>Almost done</legend>
+          <div className="field">
+            <label className="check">
+              <input type="checkbox" name="agreed_to_conduct" checked={form.agreed_to_conduct} onChange={(e) => set('agreed_to_conduct', e.target.checked)} aria-invalid={!!errors.agreed_to_conduct} aria-describedby={errors.agreed_to_conduct ? 'agreed_to_conduct-error' : undefined} />
+              <span>I agree to follow the HackHer code of conduct. <span className="req">*</span></span>
+            </label>
+            <FieldError id="agreed_to_conduct" error={errors.agreed_to_conduct} />
+          </div>
+          {/* <label className="check">
+            <input type="checkbox" name="agreed_to_share" checked={form.agreed_to_share} onChange={(e) => set('agreed_to_share', e.target.checked)} />
+            <span>HackHer can share my resume with sponsors for recruiting.</span>
+          </label> */}
+        </fieldset>
+
+        {submitError && <div className="form-alert" role="alert">{submitError}</div>}
+
+        <button type="submit" className="submit-btn" disabled={submitting}>
+          {submitting ? 'Submitting…' : 'Submit application'}
+        </button>
+      </form>
+    </section>
+  )
+}
