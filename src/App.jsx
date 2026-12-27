@@ -5,6 +5,7 @@ import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
 import Apply from './pages/Apply.jsx'
+import Menu from './pages/Menu.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 // Scroll to #about / #faq etc. after navigating, including from /apply back to /.
@@ -24,19 +25,22 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const onMenu = useLocation().pathname === '/'
+
   return (
     <>
       <ScrollManager />
       <a className="skip-link" href="#main">Skip to content</a>
-      <Nav />
+      {!onMenu && <Nav />}
       <main id="main">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Menu />} />
+          <Route path="/info" element={<Home />} />
           <Route path="/apply" element={<Apply />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <Footer />
+      {!onMenu && <Footer />}
     </>
   )
 }
