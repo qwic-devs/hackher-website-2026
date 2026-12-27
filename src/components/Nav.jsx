@@ -15,7 +15,7 @@ export default function Nav() {
         <ul className="nav-links">
           {links.map((l) => (
             <li key={l.hash}>
-              <Link to={{ pathname: '/', hash: l.hash }}>{l.label}</Link>
+              <Link to={{ pathname: '/info', hash: l.hash }}>{l.label}</Link>
             </li>
           ))}
         </ul>

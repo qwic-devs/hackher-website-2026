@@ -1,0 +1,113 @@
+.menu {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  /* First layer darkens the background: raise 0.35 for darker. */
+  background:
+    linear-gradient(rgba(8, 3, 18, 0.35), rgba(8, 3, 18, 0.35)),
+    #150a28 url('/menu/background.png') center / cover;
+  font-family: 'Aboreto', serif;
+  text-transform: uppercase;
+}
+/* Same shape as the Figma frame, as big as fits on screen. */
+.stage {
+  position: relative;
+  width: min(100vw, 100svh * 1167 / 830);
+  aspect-ratio: 1167 / 830;
+  container-type: inline-size;
+}
+.stage h1, .stage p, .menu-list { margin: 0; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.menu-list, .player, .menu-hint {
+  position: absolute;
+  font-size: max(0.8rem, 1.65cqw);
+  letter-spacing: 0.5em;
+  white-space: nowrap;
+}
+.menu-list { list-style: none; padding: 0; left: 7.7%; top: 46.5%; z-index: 1; }
+.menu-list li { height: 5.75cqw; min-height: 2.75rem; }
+.menu-list a { display: block; padding: 0.5em 0; color: #fff; text-decoration: none; }
+.menu-list a:hover, .menu-list a:focus-visible { color: #ff9fe0; text-shadow: 0 0 12px #ff5fc8; }
+.player { left: 7.7%; bottom: 4%; }
+.menu-hint { right: 4%; bottom: 4%; }
+/* Title: placed like the Figma frame instead of stretched over it. */
+.stage h1 .layer { inset: auto; left: 3.3%; top: 8.8%; width: 54.7%; height: auto; }
+
+/* Slight red/blue bleed on the menu text, like worn tape. */
+.menu-list, .player, .menu-hint { text-shadow: -1px 0 rgba(255, 80, 200, 0.5), 1px 0 rgba(90, 220, 255, 0.5); }
+
+.vhs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  box-shadow: inset 0 0 12vw 2vw rgba(0, 0, 0, 0.75); /* dark TV edges */
+}
+.vhs::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* one dark, one green and one purple line every 6px */
+  background: repeating-linear-gradient(
+    rgba(0, 0, 0, 0.28) 0 2px,
+    rgba(140, 255, 170, 0.06) 2px 4px,
+    rgba(255, 90, 230, 0.07) 4px 6px
+  );
+  animation: roll 0.35s linear infinite; /* bigger number = slower */
+}
+@keyframes roll { to { background-position: 0 6px; } }
+
+/* Glow: two soft lights that slowly breathe behind the artwork. */
+.menu { position: relative; isolation: isolate; overflow: hidden; }
+.menu::before, .menu::after {
+  content: '';
+  position: absolute;
+  width: 70vmax;
+  aspect-ratio: 1;
+  z-index: -1;
+  pointer-events: none;
+  animation: breathe 5s ease-in-out infinite alternate;
+}
+.menu::before {
+  top: -25vmax;
+  right: -10vmax;
+  background: radial-gradient(closest-side, rgba(200, 170, 255, 0.55), transparent);
+}
+.menu::after {
+  bottom: -35vmax;
+  left: -15vmax;
+  background: radial-gradient(closest-side, rgba(255, 70, 190, 0.45), transparent);
+}
+@keyframes breathe { from { opacity: 0.65; transform: scale(0.95); } to { opacity: 1; transform: scale(1.08); } }
+
+/* Glow on the title, artwork and menu words. */
+.stage h1 .layer { filter: drop-shadow(0 0 10px #ff5fc8) drop-shadow(0 0 30px rgba(190, 100, 255, 0.8)); }
+.stage > img.layer { filter: drop-shadow(0 0 8px rgba(215, 180, 255, 0.7)); }
+.menu-list, .player, .menu-hint { text-shadow: 0 0 8px #d9a8ff, 0 0 18px #a855f7; }
+.menu-list a:hover, .menu-list a:focus-visible { text-shadow: 0 0 8px #fff, 0 0 22px #ff5fc8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vhs::before, .menu::before, .menu::after { animation: none; }
+}
+
+.sound-toggle {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 1.75rem;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(20, 7, 46, 0.4);
+  border: 1px solid rgba(217, 168, 255, 0.5);
+  opacity: 0.7;
+  cursor: pointer;
+  z-index: 11;
+}
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  opacity: 1;
+}
