@@ -5,7 +5,7 @@
   /* First layer darkens the background: raise 0.35 for darker. */
   background:
     linear-gradient(rgba(8, 3, 18, 0.35), rgba(8, 3, 18, 0.35)),
-    #150a28 url('/menu/background.png') center / cover;
+    #150a28 url('/menu/background.webp') center / cover;
   font-family: 'Aboreto', serif;
   text-transform: uppercase;
 }
@@ -49,7 +49,7 @@
   inset: 0;
   /* one dark, one green and one purple line every 6px */
   background: repeating-linear-gradient(
-    rgba(0, 0, 0, 0.28) 0 2px,
+    rgba(0, 0, 0, 0.12) 0 2px,
     rgba(140, 255, 170, 0.06) 2px 4px,
     rgba(255, 90, 230, 0.07) 4px 6px
   );
@@ -90,24 +90,3 @@
   .vhs::before, .menu::before, .menu::after { animation: none; }
 }
 
-.sound-toggle {
-  position: fixed;
-  top: 0.5rem;
-  right: 0.5rem;
-  min-height: 1.75rem;
-  padding: 0 0.6rem;
-  font: inherit;
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #fff;
-  background: rgba(20, 7, 46, 0.4);
-  border: 1px solid rgba(217, 168, 255, 0.5);
-  opacity: 0.7;
-  cursor: pointer;
-  z-index: 11;
-}
-.sound-toggle:hover,
-.sound-toggle:focus-visible {
-  opacity: 1;
-}

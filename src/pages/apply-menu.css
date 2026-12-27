@@ -1,0 +1,69 @@
+.apply-menu {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #150a28 url('/menu/background.webp') center / cover;
+  color: #fff;
+  font-family: 'Aboreto', serif;
+  text-transform: uppercase;
+}
+/* Same shape as the Figma frame. Export your art (figure + border) as
+   public/menu/apply-art.png and it lines up automatically. */
+.apply-stage {
+  position: relative;
+  width: min(100vw, 100svh * 1075 / 764);
+  aspect-ratio: 1075 / 764;
+  container-type: inline-size;
+  background: url('/menu/apply-art.png') center / 100% 100% no-repeat;
+}
+.apply-menu a { color: inherit; text-decoration: none; }
+.apply-brand, .apply-nav, .esc-back {
+  position: absolute;
+  font-size: max(0.7rem, 1.7cqw);
+  letter-spacing: 0.5em;
+  white-space: nowrap;
+}
+.apply-brand { left: 8%; top: 4.6%; }
+.apply-nav { right: 2.8%; top: 5.2%; display: flex; gap: 1em; }
+.esc-back { left: 7%; bottom: 4.6%; }
+
+.apply-card {
+  position: absolute;
+  top: 28.7%;
+  width: 28.2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.new-game { left: 15.9%; }
+.saved-game { left: 55.9%; }
+.card-frame {
+  width: 100%;
+  aspect-ratio: 303 / 285;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.apply-card:hover .card-frame, .apply-card:focus-visible .card-frame {
+  background: rgba(255, 143, 216, 0.12);
+  box-shadow: 0 0 2cqw #ff5fc8, inset 0 0 3cqw rgba(217, 168, 255, 0.5);
+}
+.card-title { margin-top: 2cqw; font-size: max(0.75rem, 1.7cqw); letter-spacing: 0.55em; }
+.card-text {
+  margin-top: 1.2cqw;
+  font-family: 'Adamina', serif;
+  font-size: max(0.7rem, 1.8cqw);
+  letter-spacing: 0.25em;
+  text-transform: none;
+  opacity: 0.6;
+}
+.card-soon { margin-top: 1cqw; font-size: max(0.6rem, 1.1cqw); letter-spacing: 0.3em; color: #ff9fe0; visibility: hidden; }
+.saved-game:hover .card-soon, .saved-game:focus-visible .card-soon { visibility: visible; }
+
+body:has(.apply-menu) .sound-toggle { top: auto; bottom: 0.25rem; }

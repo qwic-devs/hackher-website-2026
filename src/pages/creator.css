@@ -1,0 +1,191 @@
+.creator {
+  min-height: 100svh;
+  background: #150a28 url('/menu/background.webp') center / cover;
+  color: #fff;
+  font-family: 'Aboreto', serif;
+  text-transform: uppercase;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.creator-stage {
+  position: relative;
+  width: min(100vw, 100svh * 1167 / 830);
+  aspect-ratio: 1167 / 830;
+  container-type: inline-size;
+  padding: 3cqw 4.5cqw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.creator-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: max(0.65rem, 1cqw);
+  letter-spacing: 0.35em;
+  color: rgba(255,255,255,0.75);
+  z-index: 2;
+}
+.creator-brand { color: rgba(255,255,255,0.4); }
+
+/* Avatar preview area (left/center) */
+.creator-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 22cqw; /* keep clear of right panel */
+  z-index: 1;
+  pointer-events: none;
+}
+.preview-glow {
+  position: absolute;
+  width: 42cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.35), transparent 70%);
+  filter: blur(40px);
+}
+.avatar-canvas-wrap {
+  width: 52cqw;
+  height: 72cqw;
+  max-height: 82svh;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+/* Right panel */
+.creator-panel {
+  position: absolute;
+  right: 4.5cqw;
+  top: 12%;
+  bottom: 12%;
+  width: 30cqw;
+  display: flex;
+  gap: 1.2cqw;
+  z-index: 2;
+}
+.category-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8cqw;
+}
+.cat-btn {
+  width: 2.8cqw;
+  height: 2.8cqw;
+  min-width: 2rem;
+  min-height: 2rem;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.45);
+  font-size: 1.1cqw;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cat-btn.active, .cat-btn:hover {
+  border-color: #fff;
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+  box-shadow: 0 0 1.2cqw rgba(255,95,200,0.35);
+}
+.control-box {
+  flex: 1;
+  background: rgba(5,3,10,0.55);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(6px);
+  padding: 1.5cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5cqw;
+  overflow-y: auto;
+}
+.control-label {
+  font-size: max(0.55rem, 0.75cqw);
+  letter-spacing: 0.25em;
+  color: rgba(255,255,255,0.5);
+  margin: 0 0 0.8cqw;
+}
+.control-hint { font-size: max(0.55rem, 0.75cqw); color: rgba(255,255,255,0.4); }
+.thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5cqw;
+}
+.thumb {
+  aspect-ratio: 1;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.02);
+  color: rgba(255,255,255,0.45);
+  font: inherit;
+  font-size: max(0.45rem, 0.6cqw);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.thumb.active, .thumb:hover {
+  border-color: #fff;
+  color: #fff;
+  background: rgba(255,255,255,0.12);
+}
+.swatch-row, .swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5cqw;
+}
+.swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); }
+.swatch {
+  width: 1.8cqw;
+  height: 1.8cqw;
+  min-width: 1.4rem;
+  min-height: 1.4rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.swatch.round { border-radius: 50%; }
+.swatch.active { border-color: #fff; transform: scale(1.12); }
+.slider { width: 100%; accent-color: #a855f7; }
+
+/* Bottom HUD */
+.creator-bottom-left, .creator-bottom-right {
+  position: absolute;
+  bottom: 4cqw;
+  z-index: 2;
+  display: flex;
+  gap: 0.8cqw;
+}
+.creator-bottom-left { left: 4.5cqw; flex-direction: column; }
+.creator-bottom-right { right: 4.5cqw; }
+.hud-btn {
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: max(0.6rem, 0.85cqw);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 0.7cqw 1.8cqw;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+.hud-btn:hover, .hud-btn:focus-visible {
+  border-color: #fff;
+  background: rgba(255,255,255,0.1);
+  box-shadow: 0 0 1cqw rgba(255,95,200,0.3);
+}
+.hud-btn.primary { border-color: rgba(255,255,255,0.6); }
+
+.loading { white-space: nowrap; letter-spacing: 0.3em; }
+.avatar-canvas-wrap .loading { position: absolute; inset: 45% 0 auto; margin: 0; text-align: center; }
+
+/* Keep all the hairstyle buttons inside the panel. */
+.control-box { min-width: 0; }
+.thumb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.thumb { min-width: 0; padding: 0; letter-spacing: 0.02em; overflow-wrap: anywhere; }
