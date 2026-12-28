@@ -1,9 +1,9 @@
 // to change anything besides the layout, work in this file
 
 export const event = {
-  dates: 'Feb 26–28, 2027',
+  dates: 'Feb 27–28, 2027',
   location: 'Kingston, ON',
-  format: 'In-Person',
+  format: 'Hybrid (in-person and online)',
   tagline: "Queen's Women in Computing's annual hackathon",
 }
 
@@ -45,7 +45,7 @@ export const features = [
   },
   {
     title: 'Guest Speakers',
-    body: 'Industry leaders from Amazon, Microsoft, Tesla, PolyAI and Validere will share their expertise.',
+    body: 'Industry leaders from  Microsoft, Tesla, Unity, and Datadog will share their expertise.',
     accent: '#b2a8e8',
   },
 ]
