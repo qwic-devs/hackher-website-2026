@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import ProfileCard from '../components/ProfileCard.jsx'
-import Creator, { loadDraft } from './Creator.jsx'
+import Creator, { loadDraft as loadCharacter } from './Creator.jsx'
 import Static from './Static.jsx'
 import { hoverSound, clickSound } from './sound.js'
-import { supabase } from '../lib/supabase.js'
-import { event } from '../data/content.js'
+import { emptyAnswers, getSubmission, loadDraft, MAX_RESUME_BYTES, saveDraft, submitApplication } from '../lib/applications.js'
+import { getUser, signOut } from '../lib/auth.js'
 import './apply.css'
 import './creator.css'
 
@@ -31,24 +31,6 @@ const tabOf = (field) =>
       : 0
 
 const MAX_ANSWER = 2000
-const MAX_RESUME_BYTES = 5 * 1024 * 1024
-
-const initial = {
-  first_name: '',
-  last_name: '',
-  email: '',
-  phone: '',
-  school: '',
-  program: '',
-  year_of_study: '',
-  dietary_restrictions: [],
-  dietary_other: '',
-  first_hackathon: '',
-  why_hackher: '',
-  project_story: '',
-  agreed_to_conduct: false,
-  /*agreed_to_share: false,*/
-}
 
 function validate(f, resume) {
   const e = {}
@@ -65,15 +47,11 @@ function validate(f, resume) {
   if (!resume) e.resume = 'Upload your resume as a PDF.'
   else if (resume.type !== 'application/pdf') e.resume = 'Your resume must be a PDF.'
   else if (resume.size > MAX_RESUME_BYTES) e.resume = 'Your resume must be 5 MB or smaller.'
-  if (!f.first_hackathon) e.first_hackathon = 'Let us know if this is your first hackathon.'
+  if (f.first_hackathon === null) e.first_hackathon = 'Let us know if this is your first hackathon.'
   if (!f.why_hackher.trim()) e.why_hackher = 'Answer this question.'
   if (!f.project_story.trim()) e.project_story = 'Answer this question.'
   if (!f.agreed_to_conduct) e.agreed_to_conduct = 'You need to agree to the code of conduct.'
   return e
-}
-
-function slug(s) {
-  return s.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'applicant'
 }
 
 // Inline error under a field, linked to it with aria-describedby.
@@ -99,19 +77,92 @@ function TextField({ id, label, error, hint, ...props }) {
 }
 
 export default function Apply() {
-  const [form, setForm] = useState(initial)
+  const [form, setForm] = useState(emptyAnswers)
   const [resume, setResume] = useState(null)
   const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('idle') // idle | submitting | done
+  const [status, setStatus] = useState('loading') // loading | error | choose | idle | submitting | done
+  const [saveNote, setSaveNote] = useState('')
   const [submitError, setSubmitError] = useState('')
   const formRef = useRef(null)
   const [tab, setTab] = useState(0)
   const [customizing, setCustomizing] = useState(false)
-  const [character, setCharacter] = useState(loadDraft)
+  const [character, setCharacter] = useState(loadCharacter)
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const [game] = useState(state?.game) // 'new' or 'saved', from the New Game page
+  const unsaved = useRef(null) // answers that haven't reached the database yet
+
+  // Log in first, then pick up where they left off.
+  useEffect(() => {
+    async function load() {
+      const { data: user } = await getUser()
+      if (!user) {
+        navigate('/login', { replace: true, state: { game } })
+        return
+      }
+      const [submission, draft] = await Promise.all([getSubmission(), loadDraft()])
+      const problem = submission.error ?? draft.error
+      if (problem) {
+        setSubmitError(problem.message)
+        setStatus('error')
+        return
+      }
+      setForm({ ...emptyAnswers, email: user.email, ...draft.data?.answers })
+      if (submission.data) setStatus('done')
+      else if (game === 'new' && draft.data) setStatus('choose')
+      else {
+        if (game === 'saved' && !draft.data) setSaveNote('Nothing saved yet, so here’s a new application.')
+        setStatus('idle')
+      }
+      navigate('/apply', { replace: true }) // so a refresh doesn't ask again
+    }
+    load()
+  }, [game, navigate])
+
+  // Save a second after they stop typing.
+  useEffect(() => {
+    if (!unsaved.current || status !== 'idle') return
+    const timer = setTimeout(async () => {
+      const saving = unsaved.current
+      const { error } = await saveDraft(saving)
+      if (!error && unsaved.current === saving) unsaved.current = null
+      setSaveNote(error ? 'Not saved. Check your connection.' : 'Saved')
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [form, status])
+
+  // Going to another page saves what's left. Closing the tab can't, so warn them.
+  useEffect(() => {
+    const onClose = (e) => unsaved.current && e.preventDefault()
+    window.addEventListener('beforeunload', onClose)
+    return () => {
+      window.removeEventListener('beforeunload', onClose)
+      if (unsaved.current) saveDraft(unsaved.current)
+    }
+  }, [])
+
+  async function startOver() {
+    const fresh = { ...emptyAnswers, email: form.email }
+    setStatus('loading')
+    const { error } = await saveDraft(fresh)
+    if (error) {
+      setSubmitError(error.message)
+      setStatus('error')
+      return
+    }
+    setForm(fresh)
+    setStatus('idle')
+  }
+
+  async function logOut() {
+    if (unsaved.current) await saveDraft(unsaved.current)
+    unsaved.current = null
+    await signOut()
+    navigate('/')
+  }
 
   const openTab = (i) => { clickSound(); setTab(i) }
-  const closeCreator = () => { setCharacter(loadDraft()); setCustomizing(false) }
+  const closeCreator = () => { setCharacter(loadCharacter()); setCustomizing(false) }
 
   // ESC closes the character screen, or goes back a page.
   useEffect(() => {
@@ -125,7 +176,10 @@ export default function Apply() {
   }, [customizing, navigate])
 
   const set = (name, value) => {
-    setForm((f) => ({ ...f, [name]: value }))
+    const next = { ...form, [name]: value }
+    unsaved.current = next
+    setForm(next)
+    setSaveNote('Saving…')
     if (errors[name]) setErrors(({ [name]: _, ...rest }) => rest)
   }
 
@@ -157,68 +211,42 @@ export default function Apply() {
       return
     }
 
-    // On your laptop without Supabase keys, skip saving so you can preview the next step.
-    if (!supabase && import.meta.env.DEV) {
-      setStatus('done')
-      return
-    }
-
-    if (!supabase) {
-      setSubmitError(
-        'Applications aren’t connected yet. (Organizers: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.)',
-      )
-      return
-    }
-
     setStatus('submitting')
-    try {
-      const id = crypto.randomUUID()
-      const resumePath = `${id}/${slug(`${form.first_name}-${form.last_name}`)}-resume.pdf`
-
-      const upload = await supabase.storage
-        .from('resumes')
-        .upload(resumePath, resume, { contentType: 'application/pdf', upsert: false })
-      if (upload.error) throw new Error('We couldn’t upload your resume. Please try again.')
-
-      const { error } = await supabase.from('applications').insert({
-        id,
-        first_name: form.first_name.trim(),
-        last_name: form.last_name.trim(),
-        email: form.email.trim().toLowerCase(),
-        phone: form.phone.trim(),
-        school: form.school.trim(),
-        program: form.program.trim(),
-        year_of_study: form.year_of_study,
-        dietary_restrictions: form.dietary_restrictions,
-        dietary_other: form.dietary_restrictions.includes('Other') ? form.dietary_other.trim() : null,
-        resume_path: resumePath,
-        first_hackathon: form.first_hackathon === 'yes',
-        why_hackher: form.why_hackher.trim(),
-        project_story: form.project_story.trim(),
-        agreed_to_conduct: form.agreed_to_conduct,
-        /*agreed_to_share: form.agreed_to_share,*/
-      })
-
-      if (error) {
-        if (error.code === '23505') {
-          throw new Error('An application with this email has already been submitted. Reach out to us if you need to change it.')
-        }
-        throw new Error('Something went wrong submitting your application. Please try again.')
-      }
-
-      setStatus('done')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (err) {
-      setSubmitError(err.message)
+    const { error } = await submitApplication(form, resume)
+    if (error && error.code !== 'already_submitted') {
+      setSubmitError(error.message)
       setStatus('idle')
+      return
     }
+    unsaved.current = null
+    setStatus('done')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (status === 'loading' || status === 'error') {
+    return (
+      <section className="section container narrow apply-done window">
+        {status === 'loading' ? <p className="lede" role="status">Loading…</p> : <p className="form-alert" role="alert">{submitError}</p>}
+      </section>
+    )
+  }
+
+  if (status === 'choose') {
+    return (
+      <section className="section container narrow apply-done window">
+        <h1 className="page-title">You have a saved game</h1>
+        <p className="lede">Starting over erases the answers you saved.</p>
+        <button type="button" className="submit-btn" onClick={() => setStatus('idle')}>Continue</button>{' '}
+        <button type="button" className="gradient-btn" onClick={startOver}>Start over</button>
+      </section>
+    )
   }
 
   if (status === 'done') {
     return (
       <section className="section container narrow apply-done window" aria-live="polite">
         <p className="mono gradient-text">Application received</p>
-        <h1 className="page-title">Thanks, {form.first_name.trim()}!</h1>
+        <h1 className="page-title">Thanks{form.first_name && `, ${form.first_name.trim()}`}!</h1>
         <p className="lede">
           We&rsquo;ve got your application for HackHer 2027. We&rsquo;ll email you at{' '}
           <strong>{form.email.trim().toLowerCase()}</strong> once decisions are out.
@@ -226,6 +254,7 @@ export default function Apply() {
         <p className="lede">Want to make your hacker character? It’s optional.</p>
         <Link to="/apply/create" className="gradient-btn">Customize character →</Link>
         <p><Link to="/">Skip and go home</Link></p>
+        <button type="button" className="tab" onClick={logOut}>Log out</button>
       </section>
     )
   }
@@ -240,6 +269,7 @@ export default function Apply() {
         <nav>
           <Link to="/info#about" onMouseEnter={hoverSound} onClick={clickSound}>About</Link>
           <Link to="/info#sponsors" onMouseEnter={hoverSound} onClick={clickSound}>Sponsors</Link>
+          <button type="button" className="tab" onClick={logOut}>Log out</button>
         </nav>
       </header>
 
@@ -317,7 +347,7 @@ export default function Apply() {
           <legend>Resume</legend>
           <div className="field">
             <label htmlFor="resume">Resume (PDF, up to 5 MB) <span className="req">*</span></label>
-            <p className="field-hint" id="resume-hint">Shared only with sponsors if you opt in below.</p>
+            <p className="field-hint" id="resume-hint">We can’t save this one, so add it when you’re ready to submit. Sponsors only see it if you tick the box below.</p>
             <label className={`file-drop${errors.resume ? ' has-error' : ''}`}>
               <input id="resume" name="resume" type="file" accept="application/pdf,.pdf" onChange={onResume} aria-invalid={!!errors.resume} aria-describedby={['resume-hint', errors.resume && 'resume-error'].filter(Boolean).join(' ')} />
               <span className="file-drop-text">
@@ -327,6 +357,10 @@ export default function Apply() {
             </label>
             <FieldError id="resume" error={errors.resume} />
           </div>
+          <label className="check">
+            <input type="checkbox" name="agreed_to_share" checked={form.agreed_to_share} onChange={(e) => set('agreed_to_share', e.target.checked)} />
+            <span>HackHer can share my resume with sponsors for recruiting. (Optional)</span>
+          </label>
         </fieldset>
 
             </div>
@@ -338,9 +372,9 @@ export default function Apply() {
           <div className="field" role="radiogroup" aria-labelledby="first_hackathon-label" aria-describedby={errors.first_hackathon ? 'first_hackathon-error' : undefined}>
             <p className="label" id="first_hackathon-label">Is this your first hackathon? <span className="req">*</span></p>
             <div className="radios">
-              {[['yes', 'Yes'], ['no', 'No']].map(([v, l]) => (
-                <label key={v} className="check">
-                  <input type="radio" name="first_hackathon" value={v} checked={form.first_hackathon === v} onChange={onText} />
+              {[[true, 'Yes'], [false, 'No']].map(([v, l]) => (
+                <label key={l} className="check">
+                  <input type="radio" name="first_hackathon" checked={form.first_hackathon === v} onChange={() => set('first_hackathon', v)} />
                   <span>{l}</span>
                 </label>
               ))}
@@ -370,10 +404,6 @@ export default function Apply() {
             </label>
             <FieldError id="agreed_to_conduct" error={errors.agreed_to_conduct} />
           </div>
-          {/* <label className="check">
-            <input type="checkbox" name="agreed_to_share" checked={form.agreed_to_share} onChange={(e) => set('agreed_to_share', e.target.checked)} />
-            <span>HackHer can share my resume with sponsors for recruiting.</span>
-          </label> */}
         </fieldset>
 
         {submitError && <div className="form-alert" role="alert">{submitError}</div>}
@@ -382,6 +412,8 @@ export default function Apply() {
           {submitting ? 'Submitting…' : 'Submit application'}
         </button>
             </div>
+
+            <p className="char-count" role="status">{saveNote}</p>
 
             <div className="step-buttons">
               {tab > 0 && <button type="button" className="tab" onClick={() => openTab(tab - 1)}>◀ Previous</button>}
