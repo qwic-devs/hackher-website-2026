@@ -75,7 +75,7 @@
 }
 .menu::after {
   bottom: -35vmax;
-  left: -15vmax;
+  left: -16vmax;
   background: radial-gradient(closest-side, rgba(255, 70, 190, 0.45), transparent);
 }
 @keyframes breathe { from { opacity: 0.65; transform: scale(0.95); } to { opacity: 1; transform: scale(1.08); } }

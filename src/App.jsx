@@ -8,6 +8,7 @@ import Home from './pages/Home.jsx'
 import Apply from './pages/Apply.jsx'
 import ApplyMenu from './pages/ApplyMenu.jsx'
 import Creator from './pages/Creator.jsx'
+import Login from './pages/Login.jsx'
 import Menu from './pages/Menu.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -29,7 +30,7 @@ function ScrollManager() {
 export default function App() {
   const { pathname } = useLocation()
   // These screens have their own game layout, so no site nav or footer.
-  const isGameScreen = ['/', '/apply-menu', '/apply', '/apply/create'].includes(pathname)
+  const isGameScreen = ['/', '/apply-menu', '/login', '/apply', '/apply/create'].includes(pathname)
 
   return (
     <>
@@ -41,6 +42,7 @@ export default function App() {
 <Routes>
           <Route path="/" element={<Menu />} />
           <Route path="/info" element={<Home />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/apply-menu" element={<ApplyMenu />} />
           <Route path="/apply" element={<Apply />} />
           <Route path="/apply/create" element={<Creator />} />

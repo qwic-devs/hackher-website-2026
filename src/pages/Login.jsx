@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import '@fontsource/aboreto/400.css'
+import '@fontsource/adamina/400.css'
+import { sendCode, verifyCode, getUser, RESEND_SECONDS } from '../lib/auth.js'
+import { loadDraft, getSubmission } from '../lib/applications.js'
+import Static from './Static.jsx'
+import { hoverSound, clickSound } from './sound.js'
+import './login.css'
+
+// Corner points copied from the Figma frame (1454 x 1024).
+const OUTER = '406,155 434,127 702,127 721,145 1006,145 1046,186 1046,899 1005,940 431,940 406,915'
+const INNER = '415,172 441,145 702,145 720,163 998,163 1035,201 1035,885 998,923 439,923 415,899'
+
+// /login is "Saved Game". /login?new is "New Game" (create account).
+// Both use an emailed code: a new email gets an account automatically.
+export default function Login() {
+  const isNew = useSearchParams()[0].has('new')
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [wait, setWait] = useState(0)
+
+  // Count down until "send again" works.
+  useEffect(() => {
+    if (wait <= 0) return
+    const timer = setTimeout(() => setWait(wait - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [wait])
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && navigate('/apply-menu')
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate])
+
+  // Where to go once someone is logged in.
+  async function enterGame() {
+    const submission = await getSubmission()
+    if (submission.error) return setError(submission.error.message)
+    if (submission.data) return setNotice('You’ve already submitted an application.')
+    if (isNew) return navigate('/apply')
+    const draft = await loadDraft()
+    if (draft.error) return setError(draft.error.message)
+    if (draft.data) return navigate('/apply')
+    setNotice('No saved game yet. Go back and choose New Game.')
+  }
+
+  // Already logged in? Skip the form.
+  useEffect(() => {
+    getUser().then(({ data }) => data && enterGame())
+  }, [isNew])
+
+  async function send() {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    const result = await sendCode(email)
+    setBusy(false)
+    if (result.error) return setError(result.error.message)
+    setSent(true)
+    setCode('')
+    setWait(RESEND_SECONDS)
+    setNotice(`We emailed a code to ${email.trim().toLowerCase()}.`)
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault()
+    clickSound()
+    if (!sent) return send()
+    setBusy(true)
+    setError('')
+    const result = await verifyCode(email, code)
+    if (result.error) setError(result.error.message)
+    else await enterGame()
+    setBusy(false)
+  }
+
+  const link = { onMouseEnter: hoverSound, onClick: clickSound }
+
+  return (
+    <div className="login">
+      <div className="login-stage">
+        <Link to="/" className="login-brand" {...link}>HackHer 2027</Link>
+        <nav className="login-nav">
+          <Link to="/info#about" {...link}>About</Link>
+          <Link to="/info#sponsors" {...link}>Sponsors</Link>
+        </nav>
+
+        <svg className="login-frame" viewBox="0 0 1454 1024" aria-hidden="true">
+          <polygon points={OUTER} />
+          <polygon points={INNER} />
+        </svg>
+
+        <form className="login-form" onSubmit={onSubmit} noValidate>
+          <h1>{isNew ? 'Create account' : 'Login'}</h1>
+
+          <label className="email-label" htmlFor="email">Email</label>
+          <input
+            id="email"
+            className="email-input"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setSent(false); setError(''); setNotice('') }}
+          />
+
+          <label className="code-label" htmlFor="code">Code</label>
+          <input
+            id="code"
+            className="code-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={10}
+            disabled={!sent}
+            placeholder={sent ? '' : 'sent to your email'}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+
+          {sent && (
+            <button type="button" className="again" disabled={busy || wait > 0} onClick={() => { clickSound(); send() }}>
+              {wait > 0 ? `send again in ${wait}s` : 'send again'}
+            </button>
+          )}
+
+          <button type="submit" className="go" disabled={busy} onMouseEnter={hoverSound}>
+            {busy ? 'Loading…' : sent ? 'Enter ▶' : 'Send code ▶'}
+          </button>
+
+          <p className={`message ${error ? 'is-error' : ''}`} role="status">{error || notice}</p>
+        </form>
+
+        <Link to="/apply-menu" className="login-back" {...link}>Esc ← Back</Link>
+      </div>
+      <Static />
+    </div>
+  )
+}

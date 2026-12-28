@@ -26,17 +26,16 @@ export default function ApplyMenu() {
           <Link to="/info#sponsors" {...link}>Sponsors</Link>
         </nav>
 
-        <button className="apply-card new-game" onMouseEnter={hoverSound} onClick={() => { clickSound(); navigate('/apply') }}>
+        <button className="apply-card new-game" onMouseEnter={hoverSound} onClick={() => { clickSound(); navigate('/login?new') }}>
           <span className="card-frame" />
           <span className="card-title">New Game</span>
           <span className="card-text">Start fresh.</span>
         </button>
 
-        <button className="apply-card saved-game" onMouseEnter={hoverSound} onClick={clickSound} aria-describedby="soon">
+        <button className="apply-card saved-game" onMouseEnter={hoverSound} onClick={() => { clickSound(); navigate('/login') }}>
           <span className="card-frame" />
           <span className="card-title">Saved Game</span>
           <span className="card-text">Already started an application?</span>
-          <span className="card-soon" id="soon">Coming soon</span>
         </button>
 
         <Link to="/" className="esc-back" {...link}>Esc ← Back</Link>
