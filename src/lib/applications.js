@@ -69,6 +69,10 @@ export async function submitApplication(answers, resume) {
   const existing = await getSubmission()
   if (existing.error) return existing
   if (existing.data) return alreadySubmitted()
+    
+  const open = await supabase.rpc('applications_open')
+  if (open.error) return unknownError(open.error)
+  if (!open.data) return fail('closed', 'Applications are closed.')
 
   const resume_path = `${user.id}/resume.pdf`
   const upload = await supabase.storage

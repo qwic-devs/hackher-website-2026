@@ -57,11 +57,18 @@ drop policy if exists "Read own application" on public.applications;
 create policy "Read own application" on public.applications
   for select to authenticated
   using (user_id = (select auth.uid()));
+  
+-- Applications close at the end of February 13, Kingston time.
+create or replace function public.applications_open() returns boolean
+  language sql stable set search_path = ''
+  as $$ select now() < timestamptz '2027-02-14 00:00 America/Toronto' $$;
+revoke execute on function public.applications_open() from public, anon;
+grant execute on function public.applications_open() to authenticated;
 
 drop policy if exists "Submit own application" on public.applications;
 create policy "Submit own application" on public.applications
   for insert to authenticated
-  with check (user_id = (select auth.uid()));
+  with check (user_id = (select auth.uid()) and public.applications_open());
 
 drop policy if exists "Read own draft" on public.drafts;
 create policy "Read own draft" on public.drafts
