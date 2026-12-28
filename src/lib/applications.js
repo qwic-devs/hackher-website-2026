@@ -1,9 +1,3 @@
-// Saving and submitting applications, using Supabase. The database rules in
-// supabase/schema.sql make sure students can only reach their own.
-//
-// Every function returns { data, error }. See result.js.
-// All of them can return the error not_logged_in.
-
 import { getUser } from './auth.js'
 import * as fake from './fake.js'
 import { fail, ok, unknownError } from './result.js'

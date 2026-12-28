@@ -1,16 +1,7 @@
-// A pretend backend, for working on screens without Supabase. It runs when
-// there's no .env.local, keeps everything in this browser and sends no email.
-//
-//   123456             logs you in
-//   any other code     is wrong
-//
-// Start over: localStorage.removeItem('hackher-fake-backend') in the console.
-
 import { fail, ok } from './result.js'
 
-// On under `npm run dev`, or in a build with VITE_FAKE_BACKEND=true (for a
-// preview link). Off on the live site, so nobody can log in with a fake code
-// or submit an application that goes nowhere.
+// Pretend backend for when there's no .env.local. The code is always 123456.
+// Must stay off on the live site, or applications would go nowhere.
 const enabled = import.meta.env.DEV || import.meta.env.VITE_FAKE_BACKEND === 'true'
 const notReady = () => fail('not_ready', 'Applications aren’t open yet.')
 

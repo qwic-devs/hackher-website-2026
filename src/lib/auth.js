@@ -1,10 +1,3 @@
-// Login by emailed code, using Supabase.
-//
-// Without a .env.local, `npm run dev` uses the pretend version in fake.js
-// instead, where the code is always 123456.
-//
-// Every function returns { data, error }. See result.js.
-
 import * as fake from './fake.js'
 import { fail, ok, unknownError } from './result.js'
 import { supabase } from './supabase.js'
@@ -14,7 +7,6 @@ export const RESEND_SECONDS = 60
 
 const clean = (email) => email.trim().toLowerCase()
 
-// Also creates the account the first time someone logs in.
 // Errors: invalid_email, too_soon, not_allowed
 export async function sendCode(email) {
   if (!supabase) return fake.sendCode(email)
@@ -31,7 +23,6 @@ export async function sendCode(email) {
     case 'over_request_rate_limit':
       return fail('too_soon', 'Too many codes requested. Wait a minute, then try again.')
     case 'email_address_not_authorized':
-      // Supabase's built-in email only reaches people on the project's team.
       return fail('not_allowed', 'We can’t send codes to this address yet.')
     default:
       return unknownError(error)
@@ -39,7 +30,7 @@ export async function sendCode(email) {
 }
 
 // data: { id, email }
-// Errors: wrong_code (Supabase doesn't say whether it was wrong or expired), too_soon
+// Errors: wrong_code, too_soon
 export async function verifyCode(email, code) {
   if (!supabase) return fake.verifyCode(email, code)
   const { data, error } = await supabase.auth.verifyOtp({ email: clean(email), token: code.trim(), type: 'email' })
@@ -60,7 +51,6 @@ export async function getUser() {
   return ok(user ? { id: user.id, email: user.email } : null)
 }
 
-// Logs out on this device only.
 export async function signOut() {
   if (!supabase) return fake.signOut()
   const { error } = await supabase.auth.signOut({ scope: 'local' })
