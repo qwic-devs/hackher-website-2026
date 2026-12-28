@@ -1,7 +1,14 @@
-import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import ProfileCard from '../components/ProfileCard.jsx'
+import Creator, { loadDraft } from './Creator.jsx'
+import Static from './Static.jsx'
+import { hoverSound, clickSound } from './sound.js'
 import { supabase } from '../lib/supabase.js'
 import { event } from '../data/content.js'
+import './apply.css'
+import './creator.css'
 
 const YEARS = ['1st year', '2nd year', '3rd year', '4th year', '5th year +', 'Graduate student', 'Recent graduate']
 
@@ -15,6 +22,13 @@ const DIETARY = [
   'Nut allergy',
   'Other',
 ]
+
+const TABS = ['About you', 'Resume', 'Questions']
+// Which tab each field is on, so errors can open the right one.
+const tabOf = (field) =>
+  field === 'resume' ? 1
+    : ['first_hackathon', 'why_hackher', 'project_story', 'agreed_to_conduct'].includes(field) ? 2
+      : 0
 
 const MAX_ANSWER = 2000
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
@@ -91,6 +105,24 @@ export default function Apply() {
   const [status, setStatus] = useState('idle') // idle | submitting | done
   const [submitError, setSubmitError] = useState('')
   const formRef = useRef(null)
+  const [tab, setTab] = useState(0)
+  const [customizing, setCustomizing] = useState(false)
+  const [character, setCharacter] = useState(loadDraft)
+  const navigate = useNavigate()
+
+  const openTab = (i) => { clickSound(); setTab(i) }
+  const closeCreator = () => { setCharacter(loadDraft()); setCustomizing(false) }
+
+  // ESC closes the character screen, or goes back a page.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (customizing) closeCreator()
+      else navigate('/apply-menu')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [customizing, navigate])
 
   const set = (name, value) => {
     setForm((f) => ({ ...f, [name]: value }))
@@ -120,7 +152,14 @@ export default function Apply() {
     if (Object.keys(found).length) {
       // Move focus to the first field with a problem.
       const first = Object.keys(found)[0]
-      formRef.current?.querySelector(`[name="${first}"]`)?.focus()
+      setTab(tabOf(first))
+      setTimeout(() => formRef.current?.querySelector(`[name="${first}"]`)?.focus(), 0)
+      return
+    }
+
+    // On your laptop without Supabase keys, skip saving so you can preview the next step.
+    if (!supabase && import.meta.env.DEV) {
+      setStatus('done')
       return
     }
 
@@ -177,14 +216,16 @@ export default function Apply() {
 
   if (status === 'done') {
     return (
-      <section className="section container narrow apply-done" aria-live="polite">
+      <section className="section container narrow apply-done window" aria-live="polite">
         <p className="mono gradient-text">Application received</p>
         <h1 className="page-title">Thanks, {form.first_name.trim()}!</h1>
         <p className="lede">
           We&rsquo;ve got your application for HackHer 2027. We&rsquo;ll email you at{' '}
           <strong>{form.email.trim().toLowerCase()}</strong> once decisions are out.
         </p>
-        <Link to="/" className="gradient-btn">Back to HackHer</Link>
+        <p className="lede">Want to make your hacker character? It’s optional.</p>
+        <Link to="/apply/create" className="gradient-btn">Customize character →</Link>
+        <p><Link to="/">Skip and go home</Link></p>
       </section>
     )
   }
@@ -193,22 +234,38 @@ export default function Apply() {
   const errorCount = Object.keys(errors).length
 
   return (
-    <section className="section container narrow apply" aria-labelledby="apply-title">
-      <p className="hero-meta mono">
-        {event.dates} <span aria-hidden="true">·</span> {event.location}
-      </p>
-      <h1 id="apply-title" className="page-title">Apply to HackHer</h1>
-      <p className="lede">
-        It takes about 10 minutes. Fields marked <span className="req">*</span> are required.
-      </p>
+    <section className="apply" aria-labelledby="apply-title">
+      <header className="apply-hud">
+        <h1 id="apply-title">HackHer 2027</h1>
+        <nav>
+          <Link to="/info#about" onMouseEnter={hoverSound} onClick={clickSound}>About</Link>
+          <Link to="/info#sponsors" onMouseEnter={hoverSound} onClick={clickSound}>Sponsors</Link>
+        </nav>
+      </header>
 
-      <form ref={formRef} className="apply-form" onSubmit={onSubmit} noValidate>
-        {errorCount > 0 && (
-          <div className="form-alert" role="alert">
-            {errorCount === 1 ? 'One field needs' : `${errorCount} fields need`} your attention.
+      <div className="apply-grid">
+        <ProfileCard character={character} form={form} showAvatar={!customizing} />
+
+        <div>
+          <div className="tabs">
+            {TABS.map((label, i) => (
+              <button key={label} type="button" className="tab" aria-pressed={tab === i} onClick={() => openTab(i)} onMouseEnter={hoverSound}>
+                {label}
+              </button>
+            ))}
+            <button type="button" className="tab" onClick={() => { clickSound(); setCustomizing(true) }} onMouseEnter={hoverSound}>
+              Customize character
+            </button>
           </div>
-        )}
 
+          <form ref={formRef} className="apply-form" onSubmit={onSubmit} noValidate>
+            {errorCount > 0 && (
+              <div className="form-alert" role="alert">
+                {errorCount === 1 ? 'One field needs' : `${errorCount} fields need`} your attention.
+              </div>
+            )}
+
+            <div className="panel" hidden={tab !== 0}>
         <fieldset className="card">
           <legend>About you</legend>
           <div className="grid-2">
@@ -243,7 +300,7 @@ export default function Apply() {
           <div className="checks">
             {DIETARY.map((d) => (
               <label key={d} className="check">
-                <input type="checkbox" name="dietary_restrictions" checked={form.dietary_restrictions.includes(d)} onChange={() => toggleDietary(d)} />
+                <input type="checkbox" name="dietary_restrictions" checked={form.dietary_restrictions.includes(d)} onChange={() => { clickSound(); toggleDietary(d) }} />
                 <span>{d}</span>
               </label>
             ))}
@@ -253,6 +310,9 @@ export default function Apply() {
           )}
         </fieldset>
 
+            </div>
+
+            <div className="panel" hidden={tab !== 1}>
         <fieldset className="card">
           <legend>Resume</legend>
           <div className="field">
@@ -269,6 +329,9 @@ export default function Apply() {
           </div>
         </fieldset>
 
+            </div>
+
+            <div className="panel" hidden={tab !== 2}>
         <fieldset className="card">
           <legend>Application questions</legend>
 
@@ -315,10 +378,29 @@ export default function Apply() {
 
         {submitError && <div className="form-alert" role="alert">{submitError}</div>}
 
-        <button type="submit" className="submit-btn" disabled={submitting}>
+        <button type="submit" className="submit-btn" disabled={submitting} onMouseEnter={hoverSound} onClick={clickSound}>
           {submitting ? 'Submitting…' : 'Submit application'}
         </button>
-      </form>
+            </div>
+
+            <div className="step-buttons">
+              {tab > 0 && <button type="button" className="tab" onClick={() => openTab(tab - 1)}>◀ Previous</button>}
+              {tab < 2 && <button type="button" className="tab next" onClick={() => openTab(tab + 1)}>Next ▶</button>}
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <Link to="/apply-menu" className="apply-back" onClick={clickSound}>ESC ← Back</Link>
+      {/* Placed directly on the page body so it covers the whole screen. */}
+      {customizing && createPortal(
+        <div className="creator-overlay">
+          <Creator onClose={closeCreator} />
+          <Static />
+        </div>,
+        document.body,
+      )}
+      <Static />
     </section>
   )
 }

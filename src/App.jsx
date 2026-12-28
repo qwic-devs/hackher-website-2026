@@ -1,14 +1,16 @@
 import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 
+import SoundToggle from './components/SoundToggle.jsx'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
 import Apply from './pages/Apply.jsx'
+import ApplyMenu from './pages/ApplyMenu.jsx'
+import Creator from './pages/Creator.jsx'
 import Menu from './pages/Menu.jsx'
 import NotFound from './pages/NotFound.jsx'
 
-// Scroll to #about / #faq etc. after navigating, including from /apply back to /.
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -25,22 +27,27 @@ function ScrollManager() {
 }
 
 export default function App() {
-  const onMenu = useLocation().pathname === '/'
+  const { pathname } = useLocation()
+  // These screens have their own game layout, so no site nav or footer.
+  const isGameScreen = ['/', '/apply-menu', '/apply', '/apply/create'].includes(pathname)
 
   return (
     <>
       <ScrollManager />
+      {isGameScreen && <SoundToggle />}
       <a className="skip-link" href="#main">Skip to content</a>
-      {!onMenu && <Nav />}
+      {!isGameScreen && <Nav />}
       <main id="main">
-        <Routes>
+<Routes>
           <Route path="/" element={<Menu />} />
           <Route path="/info" element={<Home />} />
+          <Route path="/apply-menu" element={<ApplyMenu />} />
           <Route path="/apply" element={<Apply />} />
+          <Route path="/apply/create" element={<Creator />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {!onMenu && <Footer />}
+      {!isGameScreen && <Footer />}
     </>
   )
 }
