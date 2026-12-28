@@ -30,7 +30,7 @@ function ScrollManager() {
 export default function App() {
   const { pathname } = useLocation()
   // These screens have their own game layout, so no site nav or footer.
-  const isGameScreen = ['/', '/apply-menu', '/apply', '/apply/create'].includes(pathname)
+  const isGameScreen = ['/', '/apply-menu', '/login', '/apply', '/apply/create'].includes(pathname)
 
   return (
     <>

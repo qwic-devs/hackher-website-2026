@@ -1,36 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { getUser, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth.js'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import '@fontsource/aboreto/400.css'
+import '@fontsource/adamina/400.css'
+import { sendCode, verifyCode, getUser, RESEND_SECONDS } from '../lib/auth.js'
+import Static from './Static.jsx'
+import { hoverSound, clickSound } from './sound.js'
+import './login.css'
+
+// Corner points copied from the Figma frame (1454 x 1024).
+const OUTER = '406,155 434,127 702,127 721,145 1006,145 1046,186 1046,899 1005,940 431,940 406,915'
+const INNER = '415,172 441,145 702,145 720,163 998,163 1035,201 1035,885 998,923 439,923 415,899'
 
 // Queen's filters out our codes, so ask for a personal address instead.
 const isQueens = (email) => /[@.]queensu\.ca$/i.test(email.trim())
 
+// New Game shows "Create account", Saved Game shows "Login". Both use an
+// emailed code. The Apply page then opens the right application.
 export default function Login() {
-  const navigate = useNavigate()
   const { state } = useLocation() // remembers if they picked New Game or Saved Game
-  const [step, setStep] = useState('email') // email | code
+  const isNew = state?.game !== 'saved'
+  const navigate = useNavigate()
+  const codeInput = useRef(null)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
+  const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [secondsLeft, setSecondsLeft] = useState(0)
-  const codeInput = useRef(null)
+  const [notice, setNotice] = useState('')
+  const [wait, setWait] = useState(0)
+
+  // Count down until "send again" works.
+  useEffect(() => {
+    if (wait <= 0) return
+    const timer = setTimeout(() => setWait(wait - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [wait])
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && navigate('/apply-menu')
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate])
 
   // Already logged in? Go straight to the application.
   useEffect(() => {
     getUser().then(({ data }) => data && navigate('/apply', { replace: true, state }))
   }, [navigate, state])
 
-  // Count down to "Send again".
   useEffect(() => {
-    if (secondsLeft === 0) return
-    const timer = setTimeout(() => setSecondsLeft(secondsLeft - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [secondsLeft])
-
-  useEffect(() => {
-    if (step === 'code') codeInput.current?.focus()
-  }, [step])
+    if (sent) codeInput.current?.focus()
+  }, [sent])
 
   async function send() {
     if (isQueens(email)) {
@@ -39,18 +58,20 @@ export default function Login() {
     }
     setBusy(true)
     setError('')
+    setNotice('')
     const result = await sendCode(email)
     setBusy(false)
-    if (result.error) {
-      setError(result.error.message)
-      return
-    }
+    if (result.error) return setError(result.error.message)
+    setSent(true)
     setCode('')
-    setSecondsLeft(RESEND_SECONDS)
-    setStep('code')
+    setWait(RESEND_SECONDS)
+    setNotice(`We emailed a code to ${email.trim().toLowerCase()}. Check spam too.`)
   }
 
-  async function verify() {
+  async function onSubmit(e) {
+    e.preventDefault()
+    clickSound()
+    if (!sent) return send()
     setBusy(true)
     setError('')
     const result = await verifyCode(email, code)
@@ -62,58 +83,65 @@ export default function Login() {
     navigate('/apply', { replace: true, state })
   }
 
-  const onSubmit = (e) => {
-    e.preventDefault()
-    if (step === 'email') send()
-    else verify()
-  }
-
-  const changeEmail = () => {
-    setError('')
-    setStep('email')
-  }
+  const link = { onMouseEnter: hoverSound, onClick: clickSound }
 
   return (
-    <section className="section container narrow">
-      <form className="login" onSubmit={onSubmit} noValidate>
-        {step === 'email' ? (
-          <>
-            <h1>Player login</h1>
-            <p>We&rsquo;ll email you a code. If you&rsquo;re new, this makes your account.</p>
-            <div className="field">
-              <label htmlFor="email">Personal email</label>
-              <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} aria-describedby="login-hint login-error" />
-            </div>
-            <p className="hint" id="login-hint">School inboxes often block our codes, so use something like Gmail.</p>
-          </>
-        ) : (
-          <>
-            <h1>Enter your code</h1>
-            <p>We sent it to <strong>{email.trim()}</strong>.</p>
-            <div className="field">
-              <label htmlFor="code">Code</label>
-              <input ref={codeInput} className="login-code" id="code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!error} aria-describedby="login-hint login-error" />
-            </div>
-            <p className="hint" id="login-hint">No code? Check your spam folder, or try a different email.</p>
-          </>
-        )}
+    <div className="login">
+      <div className="login-stage">
+        <Link to="/" className="login-brand" {...link}>HackHer 2027</Link>
+        <nav className="login-nav">
+          <Link to="/info#about" {...link}>About</Link>
+          <Link to="/info#sponsors" {...link}>Sponsors</Link>
+        </nav>
 
-        <p className="field-error" id="login-error" role="alert">{error}</p>
+        <svg className="login-frame" viewBox="0 0 1454 1024" aria-hidden="true">
+          <polygon points={OUTER} />
+          <polygon points={INNER} />
+        </svg>
 
-        <div className="login-actions">
-          <button className="submit-btn" disabled={busy || !(step === 'email' ? email : code).trim()}>
-            {step === 'email' ? (busy ? 'Sending…' : 'Send code') : (busy ? 'Checking…' : 'Log in')}
-          </button>
-          {step === 'code' && (
-            <>
-              <button type="button" className="text-btn" disabled={busy || secondsLeft > 0} onClick={send}>
-                {secondsLeft > 0 ? `Send again in ${secondsLeft}s` : 'Send again'}
-              </button>
-              <button type="button" className="text-btn" disabled={busy} onClick={changeEmail}>Change email</button>
-            </>
+        <form className="login-form" onSubmit={onSubmit} noValidate>
+          <h1>{isNew ? 'Create account' : 'Login'}</h1>
+
+          <label className="email-label" htmlFor="email">Email</label>
+          <input
+            id="email"
+            className="email-input"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setSent(false); setError(''); setNotice('') }}
+          />
+
+          <label className="code-label" htmlFor="code">Code</label>
+          <input
+            id="code"
+            ref={codeInput}
+            className="code-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={10}
+            disabled={!sent}
+            placeholder={sent ? '' : 'sent to your email'}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+
+          {sent && (
+            <button type="button" className="again" disabled={busy || wait > 0} onClick={() => { clickSound(); send() }}>
+              {wait > 0 ? `send again in ${wait}s` : 'send again'}
+            </button>
           )}
-        </div>
-      </form>
-    </section>
+
+          <button type="submit" className="go" disabled={busy} onMouseEnter={hoverSound}>
+            {busy ? 'Loading…' : sent ? 'Enter ▶' : 'Send code ▶'}
+          </button>
+
+          <p className={`message ${error ? 'is-error' : ''}`} role="status">{error || notice || 'Use a personal email, like Gmail. School inboxes often block our codes.'}</p>
+        </form>
+
+        <Link to="/apply-menu" className="login-back" {...link}>Esc ← Back</Link>
+      </div>
+      <Static />
+    </div>
   )
 }

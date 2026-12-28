@@ -1,0 +1,80 @@
+.login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #150a28 url('/menu/background.webp') center / cover;
+  color: #fff;
+  font-family: 'Aboreto', serif;
+  text-transform: uppercase;
+}
+/* Same shape as the Figma frame. Wings and border come from login-art.png. */
+.login-stage {
+  position: relative;
+  width: min(100vw, 100svh * 1454 / 1024);
+  aspect-ratio: 1454 / 1024;
+  container-type: inline-size;
+  background: url('/menu/login-art.png') center / 100% 100% no-repeat;
+}
+.login a { color: inherit; text-decoration: none; }
+.login-brand, .login-nav, .login-back { position: absolute; font-size: 1.7cqw; letter-spacing: 0.5em; white-space: nowrap; }
+.login-brand { left: 8%; top: 4.6%; }
+.login-nav { right: 3%; top: 5.3%; display: flex; gap: 1em; }
+.login-back { left: 8.1%; bottom: 3.8%; }
+
+.login-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.login-frame polygon { fill: rgba(30, 12, 55, 0.18); stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.2; }
+
+.login-form > * { position: absolute; margin: 0; }
+.login-form h1 { font-family: inherit; color: #fff; left: 34.7%; top: 17.6%; font-size: 1.75cqw; font-weight: 400; letter-spacing: 0.55em; }
+.login-form label { left: 33.6%; font-size: 1.75cqw; letter-spacing: 0.55em; }
+.email-label { top: 40.9%; }
+.code-label { top: 53.8%; }
+.login-form input {
+  left: 32.8%;
+  width: 34.2%;
+  height: 5.7%;
+  box-sizing: border-box;
+  padding: 0 1.5cqw;
+  border: 0;
+  border-radius: 1.5cqw;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: 1.5cqw 'Adamina', serif;
+}
+.email-input { top: 44.8%; }
+.code-input { top: 57.5%; }
+.login-form input:focus-visible { outline: 1px solid #fff; box-shadow: 0 0 1.5cqw #ff5fc8; }
+.again, .go { font: inherit; color: #fff; cursor: pointer; }
+.again { right: 33.5%; top: 65.6%; padding: 0; border: 0; background: none; font: 1cqw 'Adamina', serif; letter-spacing: 0.25em; }
+.go {
+  left: 32.8%;
+  width: 34.2%;
+  top: 72%;
+  padding: 1cqw 0;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: none;
+  font-size: 1.4cqw;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+}
+.go:hover, .go:focus-visible { background: rgba(255, 143, 216, 0.2); box-shadow: 0 0 2cqw #ff5fc8; }
+.go:disabled, .again:disabled { opacity: 0.6; cursor: default; }
+.message { left: 32.8%; width: 34.2%; top: 80%; text-align: center; text-transform: none; font: 1.25cqw/1.5 'Adamina', serif; }
+.message.is-error { color: #ffb0c4; }
+
+body:has(.login) .sound-toggle { top: auto; bottom: 0.25rem; }
+
+/* Phones: stack everything instead of shrinking the frame. */
+@media (max-width: 700px) {
+  .login { display: block; }
+  .login-stage { width: auto; aspect-ratio: auto; min-height: 100svh; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; background: none; }
+  .login-frame { display: none; }
+  .login-brand, .login-nav, .login-back { position: static; font-size: 0.875rem; letter-spacing: 0.3em; }
+  .login-form { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem 1.25rem; border: 1px solid rgba(255, 255, 255, 0.75); }
+  .login-form > * { position: static; }
+  .login-form h1, .login-form label { font-size: 0.95rem; letter-spacing: 0.35em; }
+  .login-form input { width: 100%; height: 3rem; border-radius: 0.75rem; padding: 0 0.9rem; font-size: 1rem; }
+  .again { align-self: flex-end; min-height: 2.75rem; font-size: 0.875rem; }
+  .go { width: 100%; min-height: 3rem; font-size: 0.95rem; }
+  .message { width: auto; font-size: 0.9rem; }
+}
