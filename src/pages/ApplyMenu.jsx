@@ -15,6 +15,12 @@ export default function ApplyMenu() {
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate])
 
+  // The Apply page checks if they're logged in and opens the right application.
+  const play = (game) => {
+    clickSound()
+    navigate('/apply', { state: { game } })
+  }
+
   const link = { onMouseEnter: hoverSound, onClick: clickSound }
 
   return (
@@ -26,13 +32,13 @@ export default function ApplyMenu() {
           <Link to="/info#sponsors" {...link}>Sponsors</Link>
         </nav>
 
-        <button className="apply-card new-game" onMouseEnter={hoverSound} onClick={() => { clickSound(); navigate('/login?new') }}>
+        <button className="apply-card new-game" onMouseEnter={hoverSound} onClick={() => play('new')}>
           <span className="card-frame" />
           <span className="card-title">New Game</span>
           <span className="card-text">Start fresh.</span>
         </button>
 
-        <button className="apply-card saved-game" onMouseEnter={hoverSound} onClick={() => { clickSound(); navigate('/login') }}>
+        <button className="apply-card saved-game" onMouseEnter={hoverSound} onClick={() => play('saved')}>
           <span className="card-frame" />
           <span className="card-title">Saved Game</span>
           <span className="card-text">Already started an application?</span>

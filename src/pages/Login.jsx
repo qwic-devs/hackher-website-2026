@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import '@fontsource/aboreto/400.css'
 import '@fontsource/adamina/400.css'
 import { sendCode, verifyCode, getUser, RESEND_SECONDS } from '../lib/auth.js'
-import { loadDraft, getSubmission } from '../lib/applications.js'
 import Static from './Static.jsx'
 import { hoverSound, clickSound } from './sound.js'
 import './login.css'
@@ -12,11 +11,16 @@ import './login.css'
 const OUTER = '406,155 434,127 702,127 721,145 1006,145 1046,186 1046,899 1005,940 431,940 406,915'
 const INNER = '415,172 441,145 702,145 720,163 998,163 1035,201 1035,885 998,923 439,923 415,899'
 
-// /login is "Saved Game". /login?new is "New Game" (create account).
-// Both use an emailed code: a new email gets an account automatically.
+// Queen's filters out our codes, so ask for a personal address instead.
+const isQueens = (email) => /[@.]queensu\.ca$/i.test(email.trim())
+
+// New Game shows "Create account", Saved Game shows "Login". Both use an
+// emailed code. The Apply page then opens the right application.
 export default function Login() {
-  const isNew = useSearchParams()[0].has('new')
+  const { state } = useLocation() // remembers if they picked New Game or Saved Game
+  const isNew = state?.game !== 'saved'
   const navigate = useNavigate()
+  const codeInput = useRef(null)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [sent, setSent] = useState(false)
@@ -38,24 +42,20 @@ export default function Login() {
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate])
 
-  // Where to go once someone is logged in.
-  async function enterGame() {
-    const submission = await getSubmission()
-    if (submission.error) return setError(submission.error.message)
-    if (submission.data) return setNotice('You’ve already submitted an application.')
-    if (isNew) return navigate('/apply')
-    const draft = await loadDraft()
-    if (draft.error) return setError(draft.error.message)
-    if (draft.data) return navigate('/apply')
-    setNotice('No saved game yet. Go back and choose New Game.')
-  }
-
-  // Already logged in? Skip the form.
+  // Already logged in? Go straight to the application.
   useEffect(() => {
-    getUser().then(({ data }) => data && enterGame())
-  }, [isNew])
+    getUser().then(({ data }) => data && navigate('/apply', { replace: true, state }))
+  }, [navigate, state])
+
+  useEffect(() => {
+    if (sent) codeInput.current?.focus()
+  }, [sent])
 
   async function send() {
+    if (isQueens(email)) {
+      setError('Queen’s blocks our codes. Use a personal email, like Gmail.')
+      return
+    }
     setBusy(true)
     setError('')
     setNotice('')
@@ -65,7 +65,7 @@ export default function Login() {
     setSent(true)
     setCode('')
     setWait(RESEND_SECONDS)
-    setNotice(`We emailed a code to ${email.trim().toLowerCase()}.`)
+    setNotice(`We emailed a code to ${email.trim().toLowerCase()}. Check spam too.`)
   }
 
   async function onSubmit(e) {
@@ -75,9 +75,12 @@ export default function Login() {
     setBusy(true)
     setError('')
     const result = await verifyCode(email, code)
-    if (result.error) setError(result.error.message)
-    else await enterGame()
-    setBusy(false)
+    if (result.error) {
+      setBusy(false)
+      setError(result.error.message)
+      return
+    }
+    navigate('/apply', { replace: true, state })
   }
 
   const link = { onMouseEnter: hoverSound, onClick: clickSound }
@@ -112,6 +115,7 @@ export default function Login() {
           <label className="code-label" htmlFor="code">Code</label>
           <input
             id="code"
+            ref={codeInput}
             className="code-input"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -132,7 +136,7 @@ export default function Login() {
             {busy ? 'Loading…' : sent ? 'Enter ▶' : 'Send code ▶'}
           </button>
 
-          <p className={`message ${error ? 'is-error' : ''}`} role="status">{error || notice}</p>
+          <p className={`message ${error ? 'is-error' : ''}`} role="status">{error || notice || 'Use a personal email, like Gmail. School inboxes often block our codes.'}</p>
         </form>
 
         <Link to="/apply-menu" className="login-back" {...link}>Esc ← Back</Link>
