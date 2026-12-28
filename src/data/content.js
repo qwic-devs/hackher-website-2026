@@ -45,7 +45,7 @@ export const features = [
   },
   {
     title: 'Guest Speakers',
-    body: 'Industry leaders from  Microsoft, Tesla, Unity, and Datadog will share their expertise.',
+    body: 'Past speakers have come from Microsoft, Unity and Datadog. 2027 speakers will be announced soon.',
     accent: '#b2a8e8',
   },
 ]
