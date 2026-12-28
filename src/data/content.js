@@ -35,7 +35,7 @@ export const welcomePhotos = [
 export const features = [
   {
     title: 'Location',
-    body: 'Code with us in person at Queen’s University for food, workshops, presentations, games, and more! Prizes await the winners.',
+    body: 'Join us at Queen’s University for food, workshops, games and more, or take part online from anywhere. Prizes await the winners.',
     accent: '#e3a6d6',
   },
   {
@@ -45,7 +45,7 @@ export const features = [
   },
   {
     title: 'Guest Speakers',
-    body: 'Industry leaders from  Microsoft, Tesla, Unity, and Datadog will share their expertise.',
+    body: 'Past speakers have come from Microsoft, Unity and Datadog. 2027 speakers will be announced soon.',
     accent: '#b2a8e8',
   },
 ]

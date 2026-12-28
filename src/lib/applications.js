@@ -17,6 +17,7 @@ export const emptyAnswers = {
   year_of_study: '',
   dietary_restrictions: [],
   dietary_other: '',
+  attendance: '', // 'in_person' or 'online'
   first_hackathon: null, // true or false once answered
   why_hackher: '',
   project_story: '',

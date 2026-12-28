@@ -27,7 +27,7 @@ const TABS = ['About you', 'Resume', 'Questions']
 // Which tab each field is on, so errors can open the right one.
 const tabOf = (field) =>
   field === 'resume' ? 1
-    : ['first_hackathon', 'why_hackher', 'project_story', 'agreed_to_conduct'].includes(field) ? 2
+    : ['attendance','first_hackathon', 'why_hackher', 'project_story', 'agreed_to_conduct'].includes(field) ? 2
       : 0
 
 const MAX_ANSWER = 2000
@@ -47,6 +47,7 @@ function validate(f, resume) {
   if (!resume) e.resume = 'Upload your resume as a PDF.'
   else if (resume.type !== 'application/pdf') e.resume = 'Your resume must be a PDF.'
   else if (resume.size > MAX_RESUME_BYTES) e.resume = 'Your resume must be 5 MB or smaller.'
+  if (!f.attendance) e.attendance = 'Choose how you’ll attend.'
   if (f.first_hackathon === null) e.first_hackathon = 'Let us know if this is your first hackathon.'
   if (!f.why_hackher.trim()) e.why_hackher = 'Answer this question.'
   if (!f.project_story.trim()) e.project_story = 'Answer this question.'
@@ -368,7 +369,20 @@ export default function Apply() {
             <div className="panel" hidden={tab !== 2}>
         <fieldset className="card">
           <legend>Application questions</legend>
-
+          
+          <div className="field" role="radiogroup" aria-labelledby="attendance-label" aria-describedby={errors.attendance ? 'attendance-error' : undefined}>
+            <p className="label" id="attendance-label">How will you attend? <span className="req">*</span></p>
+            <div className="radios">
+              {[['in_person', 'In person, in Kingston'], ['online', 'Online']].map(([v, l]) => (
+                <label key={v} className="check">
+                  <input type="radio" name="attendance" value={v} checked={form.attendance === v} onChange={onText} />
+                  <span>{l}</span>
+                </label>
+              ))}
+            </div>
+            <FieldError id="attendance" error={errors.attendance} />
+          </div>
+          
           <div className="field" role="radiogroup" aria-labelledby="first_hackathon-label" aria-describedby={errors.first_hackathon ? 'first_hackathon-error' : undefined}>
             <p className="label" id="first_hackathon-label">Is this your first hackathon? <span className="req">*</span></p>
             <div className="radios">
