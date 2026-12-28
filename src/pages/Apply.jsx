@@ -7,6 +7,7 @@ import Static from './Static.jsx'
 import { hoverSound, clickSound } from './sound.js'
 import { emptyAnswers, getSubmission, loadDraft, MAX_RESUME_BYTES, saveDraft, submitApplication } from '../lib/applications.js'
 import { getUser, signOut } from '../lib/auth.js'
+import { event } from '../data/content.js'
 import './apply.css'
 import './creator.css'
 
@@ -248,9 +249,15 @@ export default function Apply() {
       <section className="section container narrow apply-done window" aria-live="polite">
         <p className="mono gradient-text">Application received</p>
         <h1 className="page-title">Thanks{form.first_name && `, ${form.first_name.trim()}`}!</h1>
+        <p className="lede">Your application is in. Here&rsquo;s what happens next:</p>
+        <ul className="lede">
+          <li>We&rsquo;ll email a decision to <strong>{form.email.trim().toLowerCase()}</strong> by February 5. Check your spam folder too.</li>
+          <li>If you&rsquo;re accepted, confirm your spot by February 12.</li>
+          <li>hackHer is {event.dates}, at Queen&rsquo;s and online.</li>
+        </ul>
         <p className="lede">
-          We&rsquo;ve got your application for HackHer 2027. We&rsquo;ll email you at{' '}
-          <strong>{form.email.trim().toLowerCase()}</strong> once decisions are out.
+          Follow <a href="https://www.instagram.com/queenswic/" target="_blank" rel="noreferrer">@queenswic</a> for updates.
+          Questions? Email <a href="mailto:qwic_hackher@compsa.queensu.ca">qwic_hackher@compsa.queensu.ca</a>.
         </p>
         <p className="lede">Want to make your hacker character? It’s optional.</p>
         <Link to="/apply/create" className="gradient-btn">Customize character →</Link>
