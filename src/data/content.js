@@ -35,7 +35,7 @@ export const welcomePhotos = [
 export const features = [
   {
     title: 'Location',
-    body: 'Code with us in person at Queen’s University for food, workshops, presentations, games, and more! Prizes await the winners.',
+    body: 'Join us at Queen’s University for food, workshops, games and more, or take part online from anywhere. Prizes await the winners.',
     accent: '#e3a6d6',
   },
   {
