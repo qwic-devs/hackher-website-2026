@@ -421,7 +421,7 @@ export default function Apply() {
           <div className="field">
             <label className="check">
               <input type="checkbox" name="agreed_to_conduct" checked={form.agreed_to_conduct} onChange={(e) => set('agreed_to_conduct', e.target.checked)} aria-invalid={!!errors.agreed_to_conduct} aria-describedby={errors.agreed_to_conduct ? 'agreed_to_conduct-error' : undefined} />
-              <span>I agree to follow the HackHer code of conduct. <span className="req">*</span></span>
+              <span>I agree to follow the <a href="/code-of-conduct" target="_blank" rel="noreferrer">hackHer code of conduct</a>. <span className="req">*</span></span>
             </label>
             <FieldError id="agreed_to_conduct" error={errors.agreed_to_conduct} />
           </div>

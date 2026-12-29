@@ -7,6 +7,7 @@ import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
 import Apply from './pages/Apply.jsx'
 import ApplyMenu from './pages/ApplyMenu.jsx'
+import CodeOfConduct from './pages/CodeOfConduct.jsx'
 import Creator from './pages/Creator.jsx'
 import Login from './pages/Login.jsx'
 import Menu from './pages/Menu.jsx'
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/apply-menu" element={<ApplyMenu />} />
           <Route path="/apply" element={<Apply />} />
           <Route path="/apply/create" element={<Creator />} />
+          <Route path="/code-of-conduct" element={<CodeOfConduct />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

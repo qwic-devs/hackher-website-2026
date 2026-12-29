@@ -4,9 +4,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-inner">
-        <p>
-          Made with love by <strong>Queen&rsquo;s Women in Computing</strong>
-        </p>
+        <Link to="/code-of-conduct">Code of Conduct</Link>
         <Link to="/apply" className="footer-apply">Apply now →</Link>
       </div>
     </footer>
