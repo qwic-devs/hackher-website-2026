@@ -13,10 +13,11 @@ export const socials = [
   { name: 'TikTok', href: 'https://www.tiktok.com/@queenswic', icon: 'tiktok' },
 ]
 
-// TODO: replace with the real welcome letter.
+// make this sound nice (maybe tell hackher's story)
 export const welcome = [
-  'Nice blurb about HackHer, what QWIC is and stands for, how HackHer was founded, blablabla',
-  'More text.',
+  'hackHer is a 24-hour hackathon run by Queen’s Women in Computing (QWIC), a student club at Queen’s University that supports women and gender minorities in tech.',
+  'Come build something with new friends, learn from workshops and mentors, and share what you made. If you’ve never been to a hackathon or written a line of code, you’re exactly who we had in mind.',
+  'Join us in Kingston or online from wherever you are. We can’t wait to meet you!',
 ]
 
 // The 6-photo collage beside the Welcome text. The first photo is the big one.
@@ -45,7 +46,7 @@ export const features = [
   },
   {
     title: 'Guest Speakers',
-    body: 'Past speakers have come from Microsoft, Unity and Datadog. 2027 speakers will be announced soon.',
+    body: 'Past speakers have come from Microsoft, Unity, Tesla, and Datadog. 2027 speakers will be announced soon.',
     accent: '#b2a8e8',
   },
 ]
@@ -77,7 +78,7 @@ export const faq = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Nothing. HackHer is free for accepted participants, and meals are provided throughout the weekend.',
+    a: 'Nothing! hackHer is free, and meals are provided if you’re joining us in person.',
   },
   {
     q: 'Do I need a team?',
@@ -85,10 +86,10 @@ export const faq = [
   },
   {
     q: 'What should I bring?',
-    a: 'Your laptop, charger, student ID, and anything you need to be comfortable for the weekend.',
+    a: "Your laptop, charger, and anything you need to be comfortable for the weekend. If you're joining us online, make sure you have a computer and a stable internet connection.",
   },
   {
     q: 'When will I hear back about my application?',
-    a: "We review applications on a rolling basis and will email you with a decision before the event.",
+    a: "We review applications on a rolling basis and will email you with a decision by February 5th. An event guide with further details will be sent if you are selected.",
   },
 ]
