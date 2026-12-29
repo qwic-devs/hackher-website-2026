@@ -92,3 +92,11 @@ export const faq = [
     a: "We review applications on a rolling basis and will email you with a decision before the event.",
   },
 ]
+
+
+// The "Website by" strip in the footer. Leave href as '' for no link.
+export const contributors = [
+  { name: 'Manreet Gill', role: 'Backend and product', href: 'https://www.linkedin.com/in/manreetkrgill/' },
+  { name: 'Audree Jacob', role: 'Design and frontend', href: 'https://www.linkedin.com/in/audreejacob/' },
+  { name: 'Navya Bajwa', role: 'Original website', href: 'https://www.linkedin.com/in/navyabajwa/' },
+]

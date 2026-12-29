@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Credits from './Credits.jsx'
 
 export default function Footer() {
   return (
@@ -9,6 +10,7 @@ export default function Footer() {
         </p>
         <Link to="/apply" className="footer-apply">Apply now →</Link>
       </div>
+    <Credits />  
     </footer>
   )
 }
