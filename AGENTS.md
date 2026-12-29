@@ -6,7 +6,7 @@ Instructions for AI coding agents working in this repo. Humans should read it to
 
 Website for hackHer 2027, Queen's Women in Computing's hackathon: public event info, plus login and applications.
 
-- **In the MVP (opens Jan 6, 2027):** title screen, login by emailed code, application form with saved drafts, About/FAQ, Sponsors.
+- **In the MVP (opens Jan 6, 2027):** title screen, login by email and password, application form with saved drafts, About/FAQ, Sponsors.
 - **Not in the MVP:** teams, project submissions, judging, avatars. Don't build or prepare for these unless a developer asks.
 
 - **Team:** 3 developers at most, all students, with turnover every year. For 2027, Manreet leads backend and product, and Audree leads frontend and Figma.

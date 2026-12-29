@@ -1,6 +1,7 @@
 import { fail, ok } from './result.js'
 
 // Pretend backend for when there's no .env.local. The code is always 123456.
+// Passwords are saved as plain text in your browser, so don't use a real one.
 // Must stay off on the live site, or applications would go nowhere.
 const enabled = import.meta.env.DEV || import.meta.env.VITE_FAKE_BACKEND === 'true'
 const notReady = () => fail('not_ready', 'Applications aren’t open yet.')
@@ -27,29 +28,51 @@ function write(changes) {
 
 // Long enough to see loading states.
 const wait = () => new Promise((resolve) => setTimeout(resolve, 600))
-const clean = (email) => email.trim().toLowerCase()
 
 export async function sendCode(email) {
   if (!enabled) return notReady()
   await wait()
-  const address = clean(email)
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return fail('invalid_email', 'Enter a valid email address.')
   const { sent } = read()
-  if (sent?.email === address && Date.now() - sent.at < 60_000) {
-    return fail('too_soon', 'Too many codes requested. Wait a minute, then try again.')
+  if (sent?.email === email && Date.now() - sent.at < 60_000) {
+    return fail('too_soon', 'Too many tries. Wait a minute, then try again.')
   }
-  write({ sent: { email: address, at: Date.now() } })
+  write({ sent: { email, at: Date.now() } })
   return ok()
 }
 
-export async function verifyCode(email, code) {
+export async function signUp(email, password) {
+  if (!enabled) return notReady()
+  const { accounts = {} } = read()
+  if (accounts[email]?.verified) {
+    await wait()
+    return fail('already_registered', 'You already have an account. Log in instead.')
+  }
+  const result = await sendCode(email)
+  // Like Supabase, a second sign-up keeps the first password.
+  if (!result.error && !accounts[email]) write({ accounts: { ...accounts, [email]: { password, verified: false } } })
+  return result
+}
+
+export async function logIn(email, password) {
   if (!enabled) return notReady()
   await wait()
-  if (code.trim() !== '123456' || read().sent?.email !== clean(email)) {
+  const account = read().accounts?.[email]
+  if (!account || account.password !== password) return fail('wrong_login', 'Wrong email or password.')
+  if (!account.verified) return fail('not_verified', 'Verify your email to finish making your account.')
+  const user = { id: `fake-${email}`, email }
+  write({ user })
+  return ok(user)
+}
+
+export async function verifyCode(email, code, password) {
+  if (!enabled) return notReady()
+  await wait()
+  const { sent, accounts = {} } = read()
+  if (code.trim() !== '123456' || sent?.email !== email || !accounts[email]) {
     return fail('wrong_code', 'That code is wrong or has expired. Check it, or send a new one.')
   }
-  const user = { id: `fake-${clean(email)}`, email: clean(email) }
-  write({ user, sent: null })
+  const user = { id: `fake-${email}`, email }
+  write({ user, sent: null, accounts: { ...accounts, [email]: { password, verified: true } } })
   return ok(user)
 }
 
