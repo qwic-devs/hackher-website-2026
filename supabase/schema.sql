@@ -37,8 +37,8 @@ create table if not exists public.applications (
 
   resume_path          text not null check (resume_path = user_id::text || '/resume.pdf'),
   agreed_to_conduct    boolean not null check (agreed_to_conduct),
-  -- Only give sponsors resumes where this is true.
-  agreed_to_share      boolean not null default false
+  -- agreed_to_share is True when they submit. If someone emails to opt out, change theirs to false.
+  -- Only give sponsors resumes and links where this is true.
 );
 
 -- ─── Who can do what ────────────────────────────────────────────────────────

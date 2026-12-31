@@ -5,7 +5,7 @@ import ProfileCard from '../components/ProfileCard.jsx'
 import Creator, { loadDraft as loadCharacter } from './Creator.jsx'
 import Static from './Static.jsx'
 import { hoverSound, clickSound } from './sound.js'
-import { emptyAnswers, getSubmission, loadDraft, MAX_RESUME_BYTES, saveDraft, submitApplication } from '../lib/applications.js'
+import { emptyAnswers, getSubmission, loadDraft, MAX_RESUME_BYTES, profileUrl, saveDraft, submitApplication } from '../lib/applications.js'
 import { getUser, signOut } from '../lib/auth.js'
 import { event } from '../data/content.js'
 import './apply.css'
@@ -363,7 +363,7 @@ export default function Apply() {
           <legend>Resume</legend>
           <div className="field">
             <label htmlFor="resume">Resume (PDF, up to 5 MB) <span className="req">*</span></label>
-            <p className="field-hint" id="resume-hint">We can’t save this one, so add it when you’re ready to submit. Sponsors only see it if you tick the box below.</p>
+            <p className="field-hint" id="resume-hint">We can’t save this one, so add it when you’re ready to submit.</p>
             <label className={`file-drop${errors.resume ? ' has-error' : ''}`}>
               <input id="resume" name="resume" type="file" accept="application/pdf,.pdf" onChange={onResume} aria-invalid={!!errors.resume} aria-describedby={['resume-hint', errors.resume && 'resume-error'].filter(Boolean).join(' ')} />
               <span className="file-drop-text">
@@ -373,10 +373,10 @@ export default function Apply() {
             </label>
             <FieldError id="resume" error={errors.resume} />
           </div>
-          <label className="check">
-            <input type="checkbox" name="agreed_to_share" checked={form.agreed_to_share} onChange={(e) => set('agreed_to_share', e.target.checked)} />
-            <span>HackHer can share my resume with sponsors for recruiting. (Optional)</span>
-          </label>
+          <p className="field-hint">
+            <strong>By submitting, you agree that we can share your resume, GitHub and LinkedIn with our sponsors for recruiting.</strong>{' '}
+            Rather we didn’t? Email <a href="mailto:qwic_hackher@compsa.queensu.ca">qwic_hackher@compsa.queensu.ca</a>. It won’t affect your application.
+          </p>
         </fieldset>
 
             </div>

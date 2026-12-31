@@ -24,7 +24,6 @@ export const emptyAnswers = {
   why_hackher: '',
   project_story: '',
   agreed_to_conduct: false,
-  agreed_to_share: false, // optional: share my resume with sponsors
 }
 
 // Turns what someone typed into a full link: 'ada' or 'github.com/ada' becomes
@@ -100,7 +99,7 @@ export async function submitApplication(answers, resume) {
   }
 
   // Only send the answers we know about, with stray spaces removed.
-  const row = { user_id: user.id, resume_path }
+  const row = { user_id: user.id, resume_path, agreed_to_share: true }
   for (const key of Object.keys(emptyAnswers)) {
     const value = answers[key] ?? emptyAnswers[key]
     row[key] = typeof value === 'string' ? value.trim() : value
