@@ -45,10 +45,10 @@ function validate(f, resume) {
   if (!f.year_of_study) e.year_of_study = 'Choose your year of study.'
   if (f.dietary_restrictions.includes('Other') && !f.dietary_other.trim())
     e.dietary_other = 'Tell us about your dietary restriction.'
-  if (!resume) e.resume = 'Upload your resume as a PDF.'
   if (profileUrl('github', f.github) === null) e.github = 'Enter your GitHub link or username, or leave this blank.'
   if (profileUrl('linkedin', f.linkedin) === null) e.linkedin = 'Enter your LinkedIn profile link, or leave this blank.'
   else if (resume.type !== 'application/pdf') e.resume = 'Your resume must be a PDF.'
+  if (!resume) e.resume = 'Upload your resume as a PDF.'
   else if (resume.size > MAX_RESUME_BYTES) e.resume = 'Your resume must be 5 MB or smaller.'
   if (!f.attendance) e.attendance = 'Choose how you’ll attend.'
   if (f.first_hackathon === null) e.first_hackathon = 'Let us know if this is your first hackathon.'
