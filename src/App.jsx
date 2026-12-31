@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 
+import Static from './pages/Static.jsx'
 import SoundToggle from './components/SoundToggle.jsx'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
@@ -14,7 +15,7 @@ import Menu from './pages/Menu.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 function ScrollManager() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation() // key changes on every click, even on the same link
   useEffect(() => {
     if (hash) {
       const el = document.getElementById(hash.slice(1))
@@ -24,7 +25,7 @@ function ScrollManager() {
       }
     }
     window.scrollTo(0, 0)
-  }, [pathname, hash])
+  }, [pathname, hash, key])
   return null
 }
 
@@ -52,6 +53,7 @@ export default function App() {
         </Routes>
       </main>
       {!isGameScreen && <Footer />}
+      {!isGameScreen && <Static />}
     </>
   )
 }

@@ -15,7 +15,7 @@
   --error: #ff8aa8;
   --gradient: linear-gradient(90deg, var(--purple), var(--pink));
 
-  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-display: 'Aboreto', serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
 
@@ -28,8 +28,6 @@
 
 /* ─── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-
-html { scroll-padding-top: 7.5rem; }
 
 /* Every size below is in rem, so this one rule scales the whole page.
    From 800px wide up, 1rem = 0.5rem + 1vw (16px at 800px, 22.4px at 1440px),
@@ -49,12 +47,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Headings match the big HackHer title: Outfit Light. */
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  font-weight: 400;
+  line-height: 1.2;
   margin: 0 0 0.6em;
 }
 h2 { font-size: clamp(2rem, 5vw, 2.5rem); }
@@ -71,10 +67,6 @@ img { display: block; max-width: 100%; }
 
 .mono { font-family: var(--font-mono); }
 .nowrap { white-space: nowrap; }
-
-/* Icons scale with the text instead of staying at their fixed SVG size. */
-.nav-socials svg { width: 1.125rem; height: 1.125rem; }
-.pill-cta svg { width: 1.625rem; height: 1.625rem; }
 
 .gradient-text {
   background: var(--gradient);
@@ -106,189 +98,7 @@ img { display: block; max-width: 100%; }
 }
 .skip-link:focus { top: 1rem; }
 
-/* ─── Nav ────────────────────────────────────────────────────────────────── */
-.nav-wrap {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  padding: 1.625rem var(--gutter) 0;
-  pointer-events: none;
-}
-.nav {
-  pointer-events: auto;
-  max-width: 32.25rem;
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.25rem 0.625rem 0.25rem 1.125rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: rgba(19, 11, 31, 0.8);
-  backdrop-filter: blur(0.625rem);
-  -webkit-backdrop-filter: blur(0.625rem);
-}
-.nav ul { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
-.nav-links { gap: clamp(0.875rem, 4vw, 1.875rem); }
-.nav-links a {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  text-decoration: none;
-  padding: 0.25rem 0;
-}
-.nav-links a:hover { color: var(--pink); }
-.nav-socials { gap: 0.25rem; }
-.nav-socials a {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.5rem;
-}
-.nav-socials a:hover { background: var(--surface-2); }
-
-/* ─── Hero ───────────────────────────────────────────────────────────────── */
-.hero {
-  padding-block: 4.5rem 2.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.hero-meta { font-size: 1rem; margin-bottom: 0.5rem; }
-.hero-title {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(4.75rem, 16vw, 7.75rem);
-  letter-spacing: -0.01em;
-  line-height: 1;
-  margin: 0 0 1.5rem;
-}
-.hero-tagline { font-size: 0.7775rem; margin-top: 0.9rem; width: fit-content; }
-
-.pill-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1.5rem;
-  gap: 1.5rem;
-  min-width: min(100%, 18.75rem);
-  padding: 0.375rem 0.75rem 0.375rem 1.125rem;
-  /* Gradient border: the page background fills the inside (padding-box) and
-     the subtitle's purple-to-pink gradient shows through the transparent border. */
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--bg), var(--bg)) padding-box,
-    var(--gradient) border-box;
-  border-radius: 0.75rem;
-  font-size: 0.8125rem;
-  text-decoration: none;
-  transition: border-color 0.2s, background 0.2s;
-}
-.pill-cta svg { transition: transform 0.2s; }
-.pill-cta:hover { border-color: var(--pink); background: var(--surface); }
-.pill-cta:hover svg { transform: translateX(0.25rem); }
-
-/* ─── Welcome + photo collage ───────────────────────────────────────────── */
-.welcome {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 6vw, 4rem);
-  align-items: start;
-}
-.welcome-text p { margin: 0; }
-.welcome-text p + p { margin-top: 0.4em; }
-.signoff { margin-top: 1em !important; }
-
-.collage {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 1fr;
-  gap: 0.5rem;
-  aspect-ratio: 1;
-}
-/* First photo takes the top-left 2×2; the other five wrap around it. */
-.collage-tile:first-child { grid-column: span 2; grid-row: span 2; }
-.collage-tile {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0.375rem;
-  display: flex;
-  align-items: flex-end;
-  min-width: 0;
-}
-.collage-tile img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-.collage-tile:hover img { transform: scale(1.04); }
-.collage-placeholder {
-  padding: 0.625rem 0.75rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.875rem;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #9a2f70;
-}
-.collage-tile:first-child .collage-placeholder { font-size: 1.25rem; padding: 1rem 1.125rem; }
-
-/* ─── What to expect: feature cards ─────────────────────────────────────── */
-.features {
-  list-style: none;
-  margin: 2.5rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-}
-/* Each card sits on a solid layer in its accent colour, offset down-left. */
-.feature {
-  position: relative;
-  display: flex;
-  margin: 0 0 0.625rem 0.625rem;
-}
-.feature::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translate(-0.625rem, 0.625rem);
-  background: var(--accent);
-  border-radius: 1rem;
-}
-.feature-card {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 1.75rem 1.5rem 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--accent);
-  border-radius: 1rem;
-  transition: transform 0.25s ease;
-}
-.feature:hover .feature-card { transform: translate(-0.25rem, 0.25rem); }
-.feature-icon {
-  width: 3rem;
-  height: 3rem;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
-}
-.feature-card h3 {
-  font-size: 1.625rem;
-  margin: 0 0 0.75rem;
-}
-.feature-card p { color: var(--muted); font-size: 0.9375rem; line-height: 1.6; margin: 0; }
-
-/* ─── Sponsors ───────────────────────────────────────────────────────────── */
+/* ─── Outlined button ────────────────────────────────────────────────────── */
 .gradient-btn {
   display: inline-block;
   padding: 0.4375rem 0.875rem;
@@ -307,65 +117,6 @@ a.gradient-btn:hover {
     var(--gradient) border-box;
 }
 .gradient-btn.is-disabled { opacity: 0.6; cursor: default; }
-
-.past-sponsors-title { text-align: center; font-size: 1.6875rem; margin: 3rem 0 2.5rem; }
-.sponsor-grid {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
-  max-width: 38.25rem;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem 2rem;
-}
-.sponsor-tile {
-  aspect-ratio: 183 / 132;
-  background: var(--paper);
-  border-radius: 0.1875rem;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-}
-.sponsor-tile a { display: contents; }
-.sponsor-tile img { max-height: 100%; object-fit: contain; }
-
-/* ─── FAQ ────────────────────────────────────────────────────────────────── */
-.faq-list { border-top: 1px solid var(--line-soft); }
-.faq-item { border-bottom: 1px solid var(--line-soft); }
-.faq-item summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 0;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 500;
-  font-size: 1.125rem;
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary:hover { color: var(--pink); }
-.faq-toggle { position: relative; flex: none; width: 0.875rem; height: 0.875rem; }
-.faq-toggle::before, .faq-toggle::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.375rem;
-  width: 0.875rem;
-  height: 2px;
-  background: currentColor;
-  transition: transform 0.25s;
-}
-.faq-toggle::after { transform: rotate(90deg); }
-.faq-item[open] .faq-toggle::after { transform: rotate(0deg); }
-.faq-item p { color: var(--muted); padding: 0 2rem 1.375rem 0; margin: 0; }
-
-/* ─── Footer ─────────────────────────────────────────────────────────────── */
-.footer { border-top: 1px solid var(--line-soft); padding-block: 2rem; color: var(--muted); font-size: 0.6375rem; }
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
-.footer-inner p { margin: 0; }
-.footer-apply { color: var(--text); text-decoration: none; font-family: var(--font-mono); font-size: 0.875rem; }
-.footer-apply:hover { color: var(--pink); }
 
 /* ─── Apply page ─────────────────────────────────────────────────────────── */
 .page-title { font-size: clamp(2.5rem, 8vw, 3.75rem); margin-bottom: 0.75rem; }
@@ -487,19 +238,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .apply-done .gradient-btn { margin-top: 0.75rem; }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
-@media (max-width: 720px) {
-  .welcome { grid-template-columns: 1fr; }
-  .collage { max-width: 28rem; width: 100%; margin: 0.5rem auto 0; }
-  .features { grid-template-columns: 1fr; max-width: 28rem; margin-inline: auto; }
-  .sponsor-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-}
-
 @media (max-width: 560px) {
   :root { --gutter: 1rem; }
-  .nav { padding: 0.25rem 0.375rem 0.25rem 0.875rem; }
-  /* Keep icon tap targets a comfortable size on phones. */
-  .nav-socials a { width: 2rem; height: 2rem; }
-  .nav-links a { font-size: 0.75rem; }
   .grid-2 { grid-template-columns: 1fr; }
   .submit-btn { justify-self: stretch; }
 }

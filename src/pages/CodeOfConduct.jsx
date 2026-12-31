@@ -4,8 +4,8 @@ const email = 'qwic_hackher@compsa.queensu.ca'
 
 export default function CodeOfConduct() {
   return (
-    <article className="section container narrow">
-      <h1 className="page-title">Code of Conduct</h1>
+    <article className="site-section long-text">
+      <h1>Code of Conduct</h1>
       <p>
         <strong>TLDR:</strong> be kind, respect people’s boundaries, and stop if someone asks you to.
         Harassment isn’t tolerated at hackHer. If something feels wrong, tell us and we’ll help.
@@ -110,7 +110,7 @@ export default function CodeOfConduct() {
       <p>Anyone involved in a report won’t help decide its outcome.</p>
       <p>Questions? Email <a href={`mailto:${email}`}>{email}</a>.</p>
 
-      <p><Link to="/">Back to hackHer</Link></p>
+      <p><Link to="/" className="game-btn">Back to title ▶</Link></p>
     </article>
   )
 }

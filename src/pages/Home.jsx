@@ -1,12 +1,10 @@
-import Hero from '../components/Hero.jsx'
-import { Welcome, Features, Sponsors, FAQ } from '../components/Sections.jsx'
+import { About, Sponsors, FAQ } from '../components/Sections.jsx'
 
+// One long page. The links in the nav scroll to each section.
 export default function Home() {
   return (
     <>
-      <Hero />
-      <Welcome />
-      <Features />
+      <About />
       <Sponsors />
       <FAQ />
     </>

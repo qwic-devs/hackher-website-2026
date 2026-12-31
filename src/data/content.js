@@ -20,40 +20,24 @@ export const welcome = [
   'Join us in Kingston or online from wherever you are. We can’t wait to meet you!',
 ]
 
-// The 6-photo collage beside the Welcome text. The first photo is the big one.
-// Put images in /public/photos and set `src` (e.g. '/photos/opening.jpg').
-// Without a src, a coloured placeholder tile shows the caption instead
-export const welcomePhotos = [
-  { src: '', alt: 'bchdb', caption: 'pic1' },
-  { src: '', alt: 'bchjwcv', caption: 'pic2' },
-  { src: '', alt: 'bcwjekcbk', caption: 'pic3' },
-  { src: '', alt: 'bchdb', caption: 'pic4' },
-  { src: '', alt: 'bchjwcv', caption: 'pic5' },
-  { src: '', alt: 'bcwjekcbk', caption: 'pic6' },
-]
-
-// The three cards under the Welcome section.
+// The three blurbs under the About section.
 export const features = [
   {
     title: 'Location',
     body: 'Join us at Queen’s University for food, workshops, games and more, or take part online from anywhere. Prizes await the winners.',
-    accent: '#e3a6d6',
   },
   {
     title: 'Beginner Friendly',
     body: 'No coding experience required! This is a great opportunity to learn, collaborate, and network with students, professors, and industry professionals.',
-    accent: '#a5b9e0',
   },
   {
     title: 'Guest Speakers',
     body: 'Past speakers have come from Microsoft, Unity, Tesla, and Datadog. 2027 speakers will be announced soon.',
-    accent: '#b2a8e8',
   },
 ]
 
 export const sponsors = {
-  // TODO: replace with the sponsorship pitch.
-  blurb: 'The sponsorship shpiel, what they do for us.',
+  blurb: 'hackHer is free for every student who takes part, and our sponsors help make that possible. If your team would like to support women and gender minorities in tech, have a look at our package or email qwic_hackher@compsa.queensu.ca.',
   packageUrl: 'https://drive.google.com/file/d/1fHklBlIyuNkw0kTM_nZwHHmj-rGf79Nh/view?usp=sharing',
   // Put logos in /public/sponsors and set `logo`. Empty entries show as blank tiles.
   past: [
@@ -69,8 +53,8 @@ export const sponsors = {
 // REVIEW QUESTONS AND ANSWERS!!!!
 export const faq = [
   {
-    q: 'Who can attend HackHer?',
-    a: 'HackHer is open to university and college students who identify as women or gender minorities, including non-binary and gender-diverse students.',
+    q: 'Who can attend hackHer?',
+    a: 'hackHer is open to university and college students who identify as women or gender minorities, including non-binary and gender-diverse students.',
   },
   {
     q: 'Do I need coding experience?',

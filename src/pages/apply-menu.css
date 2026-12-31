@@ -67,3 +67,8 @@
 .saved-game:hover .card-soon, .saved-game:focus-visible .card-soon { visibility: visible; }
 
 body:has(.apply-menu) .sound-toggle { top: auto; bottom: 0.25rem; }
+
+/* Move Back below the cards on phones, so the text doesn't overlap. */
+@media (max-width: 600px) {
+  .apply-stage .esc-back { top: 112%; bottom: auto; }
+}
