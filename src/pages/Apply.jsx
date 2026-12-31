@@ -5,7 +5,7 @@ import ProfileCard from '../components/ProfileCard.jsx'
 import Creator, { loadDraft as loadCharacter } from './Creator.jsx'
 import Static from './Static.jsx'
 import { hoverSound, clickSound } from './sound.js'
-import { emptyAnswers, getSubmission, loadDraft, MAX_RESUME_BYTES, saveDraft, submitApplication } from '../lib/applications.js'
+import { emptyAnswers, getSubmission, loadDraft, MAX_RESUME_BYTES, profileUrl, saveDraft, submitApplication } from '../lib/applications.js'
 import { getUser, signOut } from '../lib/auth.js'
 import { event } from '../data/content.js'
 import './apply.css'
@@ -45,6 +45,8 @@ function validate(f, resume) {
   if (!f.year_of_study) e.year_of_study = 'Choose your year of study.'
   if (f.dietary_restrictions.includes('Other') && !f.dietary_other.trim())
     e.dietary_other = 'Tell us about your dietary restriction.'
+  if (profileUrl('github', f.github) === null) e.github = 'Enter your GitHub link or username, or leave this blank.'
+  if (profileUrl('linkedin', f.linkedin) === null) e.linkedin = 'Enter your LinkedIn profile link, or leave this blank.'
   if (!resume) e.resume = 'Upload your resume as a PDF.'
   else if (resume.type !== 'application/pdf') e.resume = 'Your resume must be a PDF.'
   else if (resume.size > MAX_RESUME_BYTES) e.resume = 'Your resume must be 5 MB or smaller.'
@@ -347,7 +349,13 @@ export default function Apply() {
             <TextField id="dietary_other" label={<>Tell us more <span className="req">*</span></>} value={form.dietary_other} onChange={onText} error={errors.dietary_other} maxLength={500} />
           )}
         </fieldset>
-
+        <fieldset className="card">
+          <legend>Links (optional)</legend>
+          <div className="grid-2">
+            <TextField id="github" label="GitHub" value={form.github} onChange={onText} error={errors.github} placeholder="github.com/yourname" maxLength={200} autoCapitalize="none" spellCheck={false} />
+            <TextField id="linkedin" label="LinkedIn" value={form.linkedin} onChange={onText} error={errors.linkedin} placeholder="linkedin.com/in/yourname" maxLength={200} autoCapitalize="none" spellCheck={false} />
+          </div>
+        </fieldset>
             </div>
 
             <div className="panel" hidden={tab !== 1}>
@@ -355,7 +363,7 @@ export default function Apply() {
           <legend>Resume</legend>
           <div className="field">
             <label htmlFor="resume">Resume (PDF, up to 5 MB) <span className="req">*</span></label>
-            <p className="field-hint" id="resume-hint">We can’t save this one, so add it when you’re ready to submit. Sponsors only see it if you tick the box below.</p>
+            <p className="field-hint" id="resume-hint">We can’t save this one, so add it when you’re ready to submit.</p>
             <label className={`file-drop${errors.resume ? ' has-error' : ''}`}>
               <input id="resume" name="resume" type="file" accept="application/pdf,.pdf" onChange={onResume} aria-invalid={!!errors.resume} aria-describedby={['resume-hint', errors.resume && 'resume-error'].filter(Boolean).join(' ')} />
               <span className="file-drop-text">
@@ -365,10 +373,10 @@ export default function Apply() {
             </label>
             <FieldError id="resume" error={errors.resume} />
           </div>
-          <label className="check">
-            <input type="checkbox" name="agreed_to_share" checked={form.agreed_to_share} onChange={(e) => set('agreed_to_share', e.target.checked)} />
-            <span>HackHer can share my resume with sponsors for recruiting. (Optional)</span>
-          </label>
+          <p className="field-hint">
+            <strong>By submitting, you agree that we can share your resume, GitHub and LinkedIn with our sponsors for recruiting.</strong>{' '}
+            Rather we didn’t? Email <a href="mailto:qwic_hackher@compsa.queensu.ca">qwic_hackher@compsa.queensu.ca</a>. It won’t affect your application.
+          </p>
         </fieldset>
 
             </div>
