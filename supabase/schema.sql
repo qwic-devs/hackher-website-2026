@@ -1,4 +1,3 @@
--- hackHer 2027 database.
 -- Run in Supabase: SQL Editor > New query > paste all of this > Run.
 -- Safe to run again after a change to the rules (it won't change columns on
 -- tables that already exist).
