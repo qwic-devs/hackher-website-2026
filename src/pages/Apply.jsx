@@ -46,6 +46,8 @@ function validate(f, resume) {
   if (f.dietary_restrictions.includes('Other') && !f.dietary_other.trim())
     e.dietary_other = 'Tell us about your dietary restriction.'
   if (!resume) e.resume = 'Upload your resume as a PDF.'
+  if (profileUrl('github', f.github) === null) e.github = 'Enter your GitHub link or username, or leave this blank.'
+  if (profileUrl('linkedin', f.linkedin) === null) e.linkedin = 'Enter your LinkedIn profile link, or leave this blank.'
   else if (resume.type !== 'application/pdf') e.resume = 'Your resume must be a PDF.'
   else if (resume.size > MAX_RESUME_BYTES) e.resume = 'Your resume must be 5 MB or smaller.'
   if (!f.attendance) e.attendance = 'Choose how you’ll attend.'
@@ -347,7 +349,13 @@ export default function Apply() {
             <TextField id="dietary_other" label={<>Tell us more <span className="req">*</span></>} value={form.dietary_other} onChange={onText} error={errors.dietary_other} maxLength={500} />
           )}
         </fieldset>
-
+        <fieldset className="card">
+          <legend>Links (optional)</legend>
+          <div className="grid-2">
+            <TextField id="github" label="GitHub" value={form.github} onChange={onText} error={errors.github} placeholder="github.com/yourname" maxLength={200} autoCapitalize="none" spellCheck={false} />
+            <TextField id="linkedin" label="LinkedIn" value={form.linkedin} onChange={onText} error={errors.linkedin} placeholder="linkedin.com/in/yourname" maxLength={200} autoCapitalize="none" spellCheck={false} />
+          </div>
+        </fieldset>
             </div>
 
             <div className="panel" hidden={tab !== 1}>

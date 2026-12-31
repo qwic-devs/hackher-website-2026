@@ -17,12 +17,27 @@ export const emptyAnswers = {
   year_of_study: '',
   dietary_restrictions: [],
   dietary_other: '',
+  github: '', // optional: a link or username
+  linkedin: '', // optional: a link or username
   attendance: '', // 'in_person' or 'online'
   first_hackathon: null, // true or false once answered
   why_hackher: '',
   project_story: '',
   agreed_to_conduct: false,
   agreed_to_share: false, // optional: share my resume with sponsors
+}
+
+// Turns what someone typed into a full link: 'ada' or 'github.com/ada' becomes
+// 'https://github.com/ada'. Gives '' if it's blank, or null if it isn't right.
+export function profileUrl(site, text) {
+  const value = text.trim()
+  if (!value) return ''
+  const link = site === 'github'
+    ? /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w-]+)(?:[/?#].*)?$/i
+    : /^(?:https?:\/\/)?(?:[a-z]+\.)?linkedin\.com\/in\/([^/?#\s]+)(?:[/?#].*)?$/i
+  const name = (value.match(link) ?? value.match(/^@?([\w-]+)$/))?.[1]
+  if (!name) return null
+  return site === 'github' ? `https://github.com/${name}` : `https://www.linkedin.com/in/${name}`
 }
 
 const notLoggedIn = () => fail('not_logged_in', 'Log in to continue.')
@@ -91,6 +106,8 @@ export async function submitApplication(answers, resume) {
     row[key] = typeof value === 'string' ? value.trim() : value
   }
   if (!row.dietary_restrictions.includes('Other')) row.dietary_other = ''
+    row.github = profileUrl('github', row.github) ?? ''
+    row.linkedin = profileUrl('linkedin', row.linkedin) ?? ''
 
   const { data, error } = await supabase.from('applications').insert(row).select('submitted_at').single()
   if (error?.code === '23505') return alreadySubmitted() // unique: one per student

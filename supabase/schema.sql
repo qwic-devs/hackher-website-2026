@@ -28,6 +28,8 @@ create table if not exists public.applications (
   year_of_study        text not null check (char_length(year_of_study) between 1 and 50),
   dietary_restrictions text[] not null default '{}' check (cardinality(dietary_restrictions) <= 20 and length(dietary_restrictions::text) <= 1000),
   dietary_other        text not null default '' check (char_length(dietary_other) <= 500),
+  github               text not null default '' check (github = '' or (char_length(github) <= 300 and github ~ '^https://github\.com/[^/?#\s]+$')),
+  linkedin             text not null default '' check (linkedin = '' or (char_length(linkedin) <= 300 and linkedin ~ '^https://www\.linkedin\.com/in/[^/?#\s]+$')),
   attendance           text not null check (attendance in ('in_person', 'online')),
   first_hackathon      boolean not null,
   why_hackher          text not null check (char_length(why_hackher) between 1 and 2000),
@@ -50,7 +52,7 @@ grant select, insert, update, delete on public.drafts to authenticated;
 grant select on public.applications to authenticated;
 grant insert (
   user_id, first_name, last_name, email, phone, school, program, year_of_study,
-  dietary_restrictions, dietary_other, attendance,first_hackathon, why_hackher,
+  dietary_restrictions, dietary_other, github, linkedin, attendance, first_hackathon, why_hackher,
   project_story, resume_path, agreed_to_conduct, agreed_to_share
 ) on public.applications to authenticated;
 
