@@ -90,3 +90,8 @@
   .vhs::before, .menu::before, .menu::after { animation: none; }
 }
 
+
+/* These overlap on phones, and there's no Enter key to press. */
+@media (max-width: 600px) {
+  .player, .menu-hint { display: none; }
+}

@@ -9,6 +9,7 @@ const items = [
   { label: 'Apply', to: '/apply-menu' },
   { label: 'About', to: '/info#about' },
   { label: 'Sponsors', to: '/info#sponsors' },
+  { label: 'FAQ', to: '/info#faq' },
 ]
 
 export default function Menu() {

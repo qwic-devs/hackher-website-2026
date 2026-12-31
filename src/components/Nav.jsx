@@ -1,36 +1,27 @@
-import { Link } from 'react-router-dom'
-import { socials } from '../data/content.js'
-import { socialIcons } from './Icons.jsx'
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import '@fontsource/aboreto/400.css'
+import '@fontsource/adamina/400.css'
+import './site.css'
 
-const links = [
-  { label: 'About', hash: '#about' },
-  { label: 'Sponsors', hash: '#sponsors' },
-  { label: 'FAQ', hash: '#faq' },
-]
-
+// The bar at the top of the info pages. The game screens have their own.
 export default function Nav() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && navigate('/')
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate])
+
   return (
-    <header className="nav-wrap">
-      <nav className="nav" aria-label="Main">
-        <ul className="nav-links">
-          {links.map((l) => (
-            <li key={l.hash}>
-              <Link to={{ pathname: '/info', hash: l.hash }}>{l.label}</Link>
-            </li>
-          ))}
-        </ul>
-        <ul className="nav-socials">
-          {socials.map((s) => {
-            const Icon = socialIcons[s.icon]
-            return (
-              <li key={s.name}>
-                <a href={s.href} target="_blank" rel="noreferrer" aria-label={`HackHer on ${s.name}`}>
-                  <Icon />
-                </a>
-              </li>
-            )
-          })}
-        </ul>
+    <header className="site-nav">
+      <Link to="/" className="site-brand">hackHer 2027</Link>
+      <nav aria-label="Main">
+        <Link to="/info#about">About</Link>
+        <Link to="/info#sponsors">Sponsors</Link>
+        <Link to="/info#faq">FAQ</Link>
+        <Link to="/apply-menu" className="site-apply">Apply</Link>
       </nav>
     </header>
   )

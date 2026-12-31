@@ -1,0 +1,125 @@
+/* About, Sponsors, FAQ, Code of Conduct and Page not found.
+   Same background, fonts and art as the game screens. */
+body:has(.site-nav) { background: #150a28; font-family: 'Adamina', serif; line-height: 1.7; }
+/* Stays still while the page scrolls. The first layer darkens it so text is easy to read. */
+body:has(.site-nav)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(12, 4, 28, 0.45), rgba(12, 4, 28, 0.45)),
+    url('/menu/background.webp') center / cover;
+}
+html:has(.site-nav) { scroll-padding-top: 5rem; }
+
+/* ---------- Top bar ---------- */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding: 0.5rem clamp(1rem, 5vw, 4.5rem);
+  background: rgba(16, 7, 36, 0.88);
+  border-bottom: 1px solid rgba(217, 196, 255, 0.35);
+}
+.site-nav nav { display: flex; gap: clamp(0.75rem, 2.5vw, 2rem); }
+.site-nav a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.site-nav a, .site-section h1, .site-section h2, .site-section h3, .game-btn, .event-line, .site-footer-links {
+  font-family: 'Aboreto', serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.site-nav a { font-size: 0.85rem; }
+.site-nav a:hover, .site-nav a:focus-visible, .site-footer a:hover { color: #ff9fe0; text-shadow: 0 0 12px #ff5fc8; }
+
+/* ---------- Sections ---------- */
+.site-section { position: relative; width: min(100% - 2.5rem, 52rem); margin-inline: auto; padding-block: 4.5rem; }
+.site-section p { max-width: 62ch; margin: 0 0 1.1em; }
+.site-section h1, .site-section h2 { font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.25; margin: 0 0 1.25rem; text-shadow: 0 0 8px #d9a8ff, 0 0 22px #a855f7; }
+.site-section h3 { font-size: 1.05rem; margin: 2rem 0 0.75rem; }
+/* The ruler line between sections is cut out of the title screen art. */
+.site-section + .site-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(100%, 30rem);
+  aspect-ratio: 440 / 56;
+  background: url('/menu/art.webp') 4.4% 3.6% / 204.5% auto no-repeat;
+  opacity: 0.8;
+}
+.site-section + .site-section { padding-top: 6.5rem; }
+
+.game-btn {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.85rem 1.75rem;
+  border: 1px solid #fff;
+  color: #fff;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.game-btn:hover, .game-btn:focus-visible { background: rgba(255, 143, 216, 0.2); box-shadow: 0 0 24px #ff5fc8; }
+
+/* ---------- About ---------- */
+.about { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 2rem; }
+.event-line { font-size: 0.9rem; line-height: 2; color: #ffb4e6; }
+.about-art {
+  background: url('/menu/art.webp') 82% 0 / auto 100% no-repeat;
+  filter: drop-shadow(0 0 8px rgba(215, 180, 255, 0.7));
+  /* Fade out the bottom and left edges. */
+  -webkit-mask: linear-gradient(#000 80%, transparent), linear-gradient(90deg, transparent 15%, #000 35%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(#000 80%, transparent) intersect, linear-gradient(90deg, transparent 15%, #000 35%);
+}
+.features { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; list-style: none; margin: 4rem 0 0; padding: 0; }
+.site-section .features h2 { font-size: 1rem; margin-bottom: 0.6rem; }
+.features p { font-size: 0.95rem; }
+
+/* ---------- Sponsors ---------- */
+.sponsor-logos { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; list-style: none; margin: 0; padding: 0; }
+.sponsor-logos img { height: 3.5rem; width: auto; }
+
+/* ---------- FAQ: the arrow turns when a question opens ---------- */
+.faq-item summary { display: flex; gap: 1rem; padding: 0.85rem 0; cursor: pointer; list-style: none; font-size: 1.1rem; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::before { content: '▶'; font-size: 0.7em; line-height: 2.4; color: #ff8fd8; transition: transform 0.2s; }
+.faq-item[open] summary::before { transform: rotate(90deg); }
+.faq-item summary:hover, .faq-item summary:focus-visible { color: #ff9fe0; }
+.faq-item p { padding-left: 1.8rem; color: #d9c9f2; }
+
+/* ---------- Code of Conduct ---------- */
+.long-text h2 { font-size: 1.2rem; margin: 2.75rem 0 0.9rem; }
+.long-text ul { max-width: 62ch; margin: 0 0 1.25em; padding-left: 1.25rem; }
+.long-text li { margin-bottom: 0.5rem; }
+.long-text li::marker { color: #ff8fd8; }
+.long-text p a, .long-text li a { overflow-wrap: anywhere; }
+
+/* ---------- Footer ---------- */
+.site-footer { padding: 2.5rem 0 2rem; text-align: center; font-size: 0.9rem; background: rgba(16, 7, 36, 0.6); }
+.site-footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 2.5rem; margin-bottom: 1rem; font-size: 0.8rem; }
+.site-footer-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; text-decoration: none; }
+.site-footer-links ul { display: flex; list-style: none; margin: 0; padding: 0; }
+
+/* Softer scanlines, because these pages are for reading. */
+body:has(.site-nav) .vhs::before { opacity: 0.35; }
+body:has(.site-nav) .vhs { box-shadow: none; }
+
+@media (max-width: 700px) {
+  .site-nav a { letter-spacing: 0.12em; font-size: 0.78rem; }
+  .site-nav { padding-block: 0.25rem; }
+  .site-nav nav { width: 100%; justify-content: space-between; }
+  html:has(.site-nav) { scroll-padding-top: 7rem; }
+  .site-section { padding-block: 3rem; }
+  .site-section + .site-section { padding-top: 5rem; }
+  .about { display: block; }
+  .about-art { position: absolute; z-index: -1; inset: 0 -1.25rem auto 30%; height: 34rem; opacity: 0.35; }
+  .features { grid-template-columns: 1fr; gap: 1.5rem; margin-top: 3rem; }
+}
